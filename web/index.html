@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Attendance &amp; Leave for Micro-Teams · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Attendance &amp; Leave <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your register is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Services · field and hybrid teams · India and the Philippines</p>
+    <h1>Attendance and leave for a five-to-thirty-person team</h1>
+    <p class="lede">Staff send a message or tick in on the shop wifi; you keep one append-only register and get the day's roster and a monthly sheet that feeds payroll. Nothing is back-dated quietly, nothing is deleted, and nothing is sent anywhere — the WhatsApp messages are written for you to send yourself.</p>
+    <div class="who">
+      <span class="pill">Shops, workshops, clinics, service vans, small site crews</span>
+      <span class="pill reg">Shops &amp; Establishments Acts (IN) · Labor Code arts. 82–95 (PH)</span>
+      <span class="pill">Runs on your machine · prepares, never sends</span>
+    </div>
+  </section>
+
+  <div class="siteline">
+    <div class="field">
+      <label for="site">Site <span class="hint">everybody, or one branch or crew</span></label>
+      <select id="site"></select>
+    </div>
+    <div class="field">
+      <label for="on">Day <span class="hint">leave at today, or look back</span></label>
+      <div class="inp"><input type="date" id="on"></div>
+    </div>
+  </div>
+
+  <p class="chainbar" id="chainbar" role="status" hidden></p>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="today" aria-pressed="true">Today</button>
+    <button type="button" data-tab="record" aria-pressed="false">Record an entry</button>
+    <button type="button" data-tab="leave" aria-pressed="false">Leave</button>
+    <button type="button" data-tab="sheet" aria-pressed="false">Monthly sheet</button>
+    <button type="button" data-tab="messages" aria-pressed="false">WhatsApp messages</button>
+    <button type="button" data-tab="roster" aria-pressed="false">Roster</button>
+    <button type="button" data-tab="data" aria-pressed="false">Register &amp; settings</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── today ───────── -->
+  <section class="card panel" id="panel-today">
+    <h2>Who is in, who is out, who is unaccounted for</h2>
+    <div class="counts" id="day-counts"></div>
+    <div class="tablewrap">
+      <table class="breakdown board" id="day-table">
+        <thead>
+          <tr>
+            <th>Status</th><th>Who</th><th>In</th><th>Out</th>
+            <th class="num">Worked</th><th class="num">Over</th><th>What you should know</th><th></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="day-empty" hidden>Nobody on the roster for this day. Add people under <strong>Roster</strong>, then record their first day.</p>
+
+    <h3 class="sub">Quick punch</h3>
+    <p class="hint">What you do when a message comes in. The time is the time on the clock, not the time you are typing — if it is for an earlier day the register will ask you why, and will mark the entry as written up late.</p>
+    <form id="quick-form" class="quickrow" autocomplete="off">
+      <div class="field">
+        <label for="q-staff">Who</label>
+        <select id="q-staff" required></select>
+      </div>
+      <div class="field">
+        <label for="q-kind">What</label>
+        <select id="q-kind">
+          <option value="in">Checked in</option>
+          <option value="out">Checked out</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="q-at">At</label>
+        <div class="inp"><input type="time" id="q-at" required></div>
+      </div>
+      <div class="field">
+        <label for="q-place">Where <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="q-place" placeholder="Site 3, Mandaluyong"></div>
+      </div>
+      <div class="field">
+        <button class="btn primary" type="submit">Record it</button>
+      </div>
+    </form>
+    <p class="note">This register knows only what you put in it. Somebody showing as absent means nothing was recorded, not that they did not work — ask before the sheet goes to payroll. A day with a check-in and no check-out carries <strong>no hours at all</strong>, because an end time nobody gave is not a number this tool will invent.</p>
+  </section>
+
+  <!-- ───────── record ───────── -->
+  <section class="card panel" id="panel-record" hidden>
+    <h2>Record an entry</h2>
+    <p class="hint">Everything goes in as an entry with a number, in the order it was recorded. Nothing is ever edited or deleted: a mistake is fixed by recording a correction that says what was wrong, and both stay in the register.</p>
+    <form id="event-form" autocomplete="off">
+      <div class="row2">
+        <div class="field">
+          <label for="e-kind">What happened</label>
+          <select id="e-kind"></select>
+        </div>
+        <div class="field">
+          <label for="e-staff">Who</label>
+          <select id="e-staff" required></select>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="e-on">Working day <span class="hint">the day it is about, not today</span></label>
+          <div class="inp"><input type="date" id="e-on" required></div>
+        </div>
+        <div class="field" id="e-at-field">
+          <label for="e-at">Time on the clock</label>
+          <div class="inp"><input type="time" id="e-at"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="e-source">How you know</label>
+          <select id="e-source"></select>
+        </div>
+        <div class="field" id="e-place-field">
+          <label for="e-place">Where they said they were <span class="hint">a place, a landmark, or coordinates they sent</span></label>
+          <div class="inp"><input type="text" id="e-place" placeholder="Site 3, Mandaluyong"></div>
+        </div>
+      </div>
+      <div class="field" id="e-photo-field">
+        <label for="e-photo">Where the selfie is kept <span class="hint">a path or a note on your own machine; no image is stored here or uploaded anywhere</span></label>
+        <div class="inp"><input type="text" id="e-photo" placeholder="photos/2026-03/mila-in.jpg"></div>
+      </div>
+
+      <div id="e-leave-fields" hidden>
+        <div class="row2">
+          <div class="field">
+            <label for="e-leave-type">Kind of leave</label>
+            <select id="e-leave-type"></select>
+          </div>
+          <div class="field">
+            <label for="e-leave-from">From</label>
+            <div class="inp"><input type="date" id="e-leave-from"></div>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="e-leave-to">To <span class="hint">leave empty for one day</span></label>
+            <div class="inp"><input type="date" id="e-leave-to"></div>
+          </div>
+          <div class="field">
+            <label for="e-leave-half"><input type="checkbox" id="e-leave-half"> A half day</label>
+          </div>
+        </div>
+        <div class="field">
+          <label for="e-leave-note">What they said <span class="hint">optional</span></label>
+          <div class="inp"><input type="text" id="e-leave-note"></div>
+        </div>
+      </div>
+
+      <div id="e-decision-fields" hidden>
+        <div class="row2">
+          <div class="field">
+            <label for="e-decision-seq">Which request <span class="hint">the entry number from the leave screen</span></label>
+            <select id="e-decision-seq"></select>
+          </div>
+          <div class="field">
+            <label for="e-decision-status">Your answer</label>
+            <select id="e-decision-status"></select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="e-decision-note">Anything to say with it <span class="hint">it goes into the message you can send</span></label>
+          <div class="inp"><input type="text" id="e-decision-note"></div>
+        </div>
+      </div>
+
+      <div class="field" id="e-corrects-field" hidden>
+        <label for="e-corrects">Which entry is wrong <span class="hint">its number from the register screen</span></label>
+        <div class="inp"><input type="number" id="e-corrects" min="1" step="1"></div>
+      </div>
+
+      <div class="field" id="e-text-field" hidden>
+        <label for="e-text">The note</label>
+        <div class="inp"><input type="text" id="e-text" placeholder="Sent home at two, felt unwell"></div>
+      </div>
+
+      <div class="field" id="e-reason-field">
+        <label for="e-reason">Reason <span class="hint" id="e-reason-hint">needed for a correction, and for any entry about an earlier day</span></label>
+        <div class="inp"><input type="text" id="e-reason" placeholder="Mila messaged on Saturday; the shop was shut until Monday"></div>
+      </div>
+      <p class="note" id="e-backdate-note" hidden></p>
+
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Record this entry</button>
+        <button class="btn ghost" type="reset">Clear the form</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ───────── leave ───────── -->
+  <section class="card panel" id="panel-leave" hidden>
+    <h2>Leave requests and what was decided</h2>
+    <div id="leave-list"></div>
+    <p class="empty" id="leave-empty" hidden>No leave has been recorded yet.</p>
+
+    <h3 class="sub">Balance for one person</h3>
+    <div class="row2">
+      <div class="field">
+        <label for="bal-staff">Who</label>
+        <select id="bal-staff"></select>
+      </div>
+      <div class="field">
+        <label for="bal-year">Year <span class="hint">this counts a calendar year</span></label>
+        <div class="inp"><input type="number" id="bal-year" min="1900" max="2200" step="1"></div>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="bal-run">Show the balance</button>
+    </div>
+    <div id="bal-body"></div>
+    <p class="note" id="sil-note"></p>
+    <p class="note">A leave year is very often not the calendar year — many Indian establishments run it to 31 March, and Philippine service incentive leave accrues from the anniversary of joining. This screen counts a calendar year and says so; read it with your own leave year in mind. How many days of each kind somebody gets is a contract term or a State Act, so it is set per person on the roster screen and this tool asserts no figure of its own.</p>
+  </section>
+
+  <!-- ───────── monthly sheet ───────── -->
+  <section class="card panel" id="panel-sheet" hidden>
+    <h2>Monthly sheet</h2>
+    <div class="row2">
+      <div class="field">
+        <label for="m-year">Year</label>
+        <div class="inp"><input type="number" id="m-year" min="1900" max="2200" step="1"></div>
+      </div>
+      <div class="field">
+        <label for="m-month">Month</label>
+        <select id="m-month"></select>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="m-run">Work the month out</button>
+      <a class="btn ghost" id="m-export" href="api/month.csv">Download the sheet</a>
+      <button class="btn ghost" type="button" id="m-print">Print it</button>
+    </div>
+    <div id="sheet-body"></div>
+    <p class="note">A present day is paid as a full day and the short time is reported in its own column, because docking it is a decision about somebody's contract and not an arithmetic one this tool should make for you. Days with no check-out carry no hours: settle those before you run payroll. Every amount here is worked out in whole paise or centavos — there is no decimal arithmetic anywhere in this tool — from the day's wage on the roster, and it is this register's arithmetic, not a pay slip.</p>
+  </section>
+
+  <!-- ───────── messages ───────── -->
+  <section class="card panel" id="panel-messages" hidden>
+    <h2>WhatsApp messages, prepared for you to send</h2>
+    <p class="hint">This tool writes the message and gives you the address that opens WhatsApp with it already typed into the box. <strong>You</strong> read it and press send. There is no WhatsApp API in this tool, no token, no webhook, and no outbound connection of any kind — see <em>Register &amp; settings</em> for why that is deliberate.</p>
+    <div class="row2">
+      <div class="field">
+        <label for="msg-kind">Which message</label>
+        <select id="msg-kind">
+          <option value="">Everything today needs</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="msg-staff">Who it is for <span class="hint">where the message needs one</span></label>
+        <select id="msg-staff"></select>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="msg-run">Prepare the messages</button>
+      <a class="btn ghost" id="msg-export" href="api/messages.txt">Download them as a file</a>
+    </div>
+    <div id="msg-body"></div>
+  </section>
+
+  <!-- ───────── roster ───────── -->
+  <section class="card panel" id="panel-roster" hidden>
+    <h2>Roster</h2>
+    <p class="hint">A directory, not a ledger: a misspelt name is corrected in place. The short code is what every entry in the register points at, so saving under a different code makes a new person rather than renaming the old one. Nobody is ever deleted — give them a last working day and the days they did work stay against their name.</p>
+    <div class="tablewrap">
+      <table class="breakdown board" id="roster-table">
+        <thead>
+          <tr><th>Code</th><th>Name</th><th>WhatsApp</th><th>Site</th><th>Shift</th><th>Weekly off</th><th class="num">Day's wage</th><th>From</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="roster-empty" hidden>Nobody on the roster yet.</p>
+
+    <h3 class="sub">Add or edit somebody</h3>
+    <form id="staff-form" autocomplete="off">
+      <div class="row2">
+        <div class="field">
+          <label for="s-code">Short code <span class="hint">lower case, hyphens, no spaces</span></label>
+          <div class="inp"><input type="text" id="s-code" required placeholder="mila"></div>
+        </div>
+        <div class="field">
+          <label for="s-name">Name</label>
+          <div class="inp"><input type="text" id="s-name" required placeholder="Mila Reyes"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="s-phone">WhatsApp number <span class="hint">with the country code, no leading nought</span></label>
+          <div class="inp"><input type="text" id="s-phone" placeholder="639171234567"></div>
+        </div>
+        <div class="field">
+          <label for="s-market">Market</label>
+          <select id="s-market"></select>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="s-site">Site <span class="hint">leave empty for the main premises</span></label>
+          <div class="inp"><input type="text" id="s-site" placeholder="shop"></div>
+        </div>
+        <div class="field">
+          <label for="s-wage">Day's wage <span class="hint">leave at nought for a sheet of hours and days only</span></label>
+          <div class="inp"><input type="text" id="s-wage" placeholder="610.00"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="s-start">Shift starts <span class="hint">what a late arrival is measured against</span></label>
+          <div class="inp"><input type="time" id="s-start"></div>
+        </div>
+        <div class="field">
+          <label for="s-end">Shift ends <span class="hint">optional</span></label>
+          <div class="inp"><input type="time" id="s-end"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="s-off">Weekly off</label>
+          <select id="s-off"></select>
+        </div>
+        <div class="field">
+          <label for="s-off2">Second off <span class="hint">for a five-day week</span></label>
+          <select id="s-off2"></select>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="s-joined">First working day</label>
+          <div class="inp"><input type="date" id="s-joined"></div>
+        </div>
+        <div class="field">
+          <label for="s-left">Last working day <span class="hint">empty while they are still with you</span></label>
+          <div class="inp"><input type="date" id="s-left"></div>
+        </div>
+      </div>
+      <div class="toggles">
+        <label for="s-field"><input type="checkbox" id="s-field"> Works away from the premises</label>
+      </div>
+      <h3 class="sub">Paid leave a year</h3>
+      <p class="hint">Whatever the contract or your State's Act gives. This tool ships no figure it cannot name a source for, so these start empty.</p>
+      <div class="row3" id="s-entitlements"></div>
+      <div class="field">
+        <label for="s-notes">Notes <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="s-notes"></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save this person</button>
+        <button class="btn ghost" type="reset">Clear the form</button>
+      </div>
+    </form>
+    <p class="note">Field staff: in the Philippines, article 82 of the Labor Code puts <em>field personnel</em> — people who regularly work away from the premises and whose actual hours in the field cannot be determined with reasonable certainty — outside the hours-of-work provisions. Keeping a register like this one is one of the things that can make those hours determinable, which can bring somebody back inside them. The flag here is a label on your sheet and nothing more; the question of who is genuinely field personnel is a legal one, and it is argued regularly. Take advice.</p>
+  </section>
+
+  <!-- ───────── register and settings ───────── -->
+  <section class="card panel" id="panel-data" hidden>
+    <h2>The register, and what it is</h2>
+
+    <h3 class="sub">Entries, newest first</h3>
+    <p class="hint">Every entry carries its own number, the day it is about, the day it was written up, where you got it from, and a hash of itself and everything before it. An entry whose number is struck through has been superseded by a correction; it stays here because a record that can be quietly rewritten is not a record.</p>
+    <div class="row2">
+      <div class="field">
+        <label for="log-staff">Whose entries</label>
+        <select id="log-staff"></select>
+      </div>
+      <div class="field">
+        <label for="log-limit">How many</label>
+        <div class="inp"><input type="number" id="log-limit" min="1" max="2000" step="10" value="60"></div>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="log-run">Show the register</button>
+      <a class="btn ghost" id="log-export" href="api/ledger.csv" download="attendance-log.csv">Download the whole register</a>
+    </div>
+    <div class="tablewrap">
+      <table class="breakdown board" id="log-table">
+        <thead>
+          <tr><th class="num">#</th><th>What</th><th>Who</th><th>Day</th><th>At</th><th>Written up</th><th>From</th><th>Why / where</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <h3 class="sub">Working time</h3>
+    <p class="hint">A premium is in <strong>basis points</strong>: 2500 is plus twenty-five per cent, 10000 is double time. It is taken that way on purpose, so a rate typed as 25 is a visible quarter of one per cent rather than a silent disaster.</p>
+    <div class="row2">
+      <div class="field">
+        <label for="p-market">Market</label>
+        <select id="p-market"></select>
+      </div>
+      <div class="field">
+        <label for="p-business">Business name <span class="hint">signed at the bottom of every prepared message</span></label>
+        <div class="inp"><input type="text" id="p-business"></div>
+      </div>
+    </div>
+    <div class="row3">
+      <div class="field">
+        <label for="p-normal">A normal working day</label>
+        <div class="inp has-suf"><input type="number" id="p-normal" min="60" max="1440" step="15"><span class="suf">min</span></div>
+      </div>
+      <div class="field">
+        <label for="p-weekly">A working week</label>
+        <div class="inp has-suf"><input type="number" id="p-weekly" min="60" max="10080" step="60"><span class="suf">min</span></div>
+      </div>
+      <div class="field">
+        <label for="p-grace">Grace on arrival</label>
+        <div class="inp has-suf"><input type="number" id="p-grace" min="0" max="240" step="5"><span class="suf">min</span></div>
+      </div>
+    </div>
+    <div class="row3">
+      <div class="field">
+        <label for="p-ot">Overtime premium</label>
+        <div class="inp has-suf"><input type="number" id="p-ot" min="0" max="100000" step="100"><span class="suf">bp</span></div>
+      </div>
+      <div class="field">
+        <label for="p-rest">Rest-day premium</label>
+        <div class="inp has-suf"><input type="number" id="p-rest" min="0" max="100000" step="100"><span class="suf">bp</span></div>
+      </div>
+      <div class="field">
+        <label for="p-night">Night differential</label>
+        <div class="inp has-suf"><input type="number" id="p-night" min="0" max="100000" step="100"><span class="suf">bp</span></div>
+      </div>
+    </div>
+    <div class="row3">
+      <div class="field">
+        <label for="p-nightstart">Night starts</label>
+        <div class="inp"><input type="time" id="p-nightstart"></div>
+      </div>
+      <div class="field">
+        <label for="p-nightend">Night ends</label>
+        <div class="inp"><input type="time" id="p-nightend"></div>
+      </div>
+      <div class="field">
+        <label for="p-currency">Currency</label>
+        <div class="inp"><input type="text" id="p-currency" maxlength="8" placeholder="PHP"></div>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="p-headcount">Employees the establishment regularly employs <span class="hint">nought uses the roster's own count</span></label>
+        <div class="inp"><input type="number" id="p-headcount" min="0" max="100000" step="1"></div>
+      </div>
+      <div class="field">
+        <label for="p-retention">Keep the register for <span class="hint">check the current rule where you are</span></label>
+        <div class="inp has-suf"><input type="number" id="p-retention" min="1" max="50" step="1"><span class="suf">years</span></div>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="params-save">Save these settings</button>
+      <button class="btn ghost" type="button" id="params-reset">Back to the market's defaults</button>
+    </div>
+
+    <h3 class="sub">Roster in and out</h3>
+    <p class="hint">The roster goes out and comes back as a CSV, so thirty people need typing once. An import never touches the register of entries: entries point at codes, and throwing the record away to tidy the directory would be the wrong way round.</p>
+    <div class="btnrow">
+      <a class="btn ghost" href="api/roster.csv" download="roster.csv">Download the roster</a>
+    </div>
+    <div class="field">
+      <label for="import-file">Import a roster CSV</label>
+      <input type="file" id="import-file" accept=".csv,text/csv">
+    </div>
+    <div class="field">
+      <label for="import-mode">How to import</label>
+      <select id="import-mode">
+        <option value="merge">Merge into the roster that is here</option>
+        <option value="replace">Replace the roster</option>
+      </select>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="import-run">Import</button>
+    </div>
+    <div id="import-report"></div>
+
+    <h3 class="sub">Who can read this data</h3>
+    <p class="hint" id="data-file-note"></p>
+    <pre id="data-file-full"></pre>
+    <p class="hint">The file holds your staff's names, phone numbers, working hours, wages and leave — an employment record about identifiable people. It is written so that <strong>only the account that runs this tool can read it</strong> (mode 0600 on macOS and Linux). Anybody who can log in as that account, or who can read a backup of it, can read the whole register: that means you, anybody with administrator rights on this machine, and anybody holding a copy of a folder it is synced or backed up into. If this file would land in a shared Dropbox, a team drive or a shared user account, point <code>-data</code> somewhere else. On Windows the file inherits the folder's permissions, which are usually wider — put it under your own user profile.</p>
+    <p class="hint">Nothing here is encrypted. If the machine is shared, or it travels, use the disk encryption your operating system already has. Deleting somebody from the roster is deliberately impossible; if you need to honour an erasure request, that is a decision about the data file itself, and you make it by editing or destroying the file knowingly — at which point the register's hash chain will show that it was changed outside this tool, which is the honest outcome.</p>
+
+    <h3 class="sub">Why nothing is sent from here</h3>
+    <p class="hint">Sending a WhatsApp message from a program means the WhatsApp Business API: a Meta account, a message template approved in advance, a sender number that can be restricted, and your staff roster passing through somebody else's servers. For a nine-person shop that is the wrong trade. This tool writes the message and hands you a <code>wa.me</code> address; WhatsApp opens on your own device with the text in the box, and you press send. It makes <strong>no outbound network call of any kind</strong> — no telemetry, no update check, no analytics, no third-party script or font.</p>
+
+    <h3 class="sub">The rules this tool uses</h3>
+    <p class="hint">Plain text, to read and to copy. Every figure behind them is a field above that you can change.</p>
+    <pre>Philippines — Labor Code (Presidential Decree No. 442, as amended)
+  art. 82  field personnel are outside the hours-of-work provisions when
+           their actual hours in the field cannot be determined with
+           reasonable certainty
+  art. 83  normal hours of work shall not exceed eight hours a day
+  art. 86  night shift differential: not less than 10% of the regular wage
+           for each hour worked between 10 p.m. and 6 a.m.
+  art. 87  overtime: the regular wage plus at least 25%; plus at least 30%
+           on a rest day or a holiday
+  art. 91  a weekly rest period of not less than 24 consecutive hours after
+           every six consecutive normal work days
+  art. 95  service incentive leave: five days with pay a year after one year
+           of service — and art. 95(b) exempts an establishment regularly
+           employing fewer than ten employees
+
+India
+  The Shops and Establishments Act of your State sets the daily and weekly
+  hours, the weekly holiday, the overtime rate and the leave for a shop or
+  commercial establishment. It is State legislation and it differs State by
+  State, so this tool ships no State figure at all.
+  Factories Act, 1948, s. 51   48 hours a week
+  Factories Act, 1948, s. 59   overtime at twice the ordinary rate of wages
+  Minimum Wages (Central) Rules, 1950, r. 25   overtime at twice the
+           ordinary rate, for employment under the central sphere
+  These are the comparators the defaults were taken from. Your establishment
+  is governed by its own State's Act — check it.</pre>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts. Your register stays on this machine.</span>
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

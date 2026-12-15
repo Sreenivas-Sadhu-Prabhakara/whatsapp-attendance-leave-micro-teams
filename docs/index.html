@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Attendance &amp; Leave for Micro-Teams · Open MSME</title>
+<meta name="description" content="A free, single-binary append-only attendance and leave register for a 5-to-30-person field or hybrid team in India and the Philippines. Staff message or tick in; the owner gets a daily roster, a monthly sheet that feeds payroll, and WhatsApp messages prepared to send — nothing is sent by the tool, nothing is back-dated quietly, and nothing is ever deleted.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Attendance &amp; Leave <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Services · field and hybrid teams · India and the Philippines</p>
+    <h1>Attendance and leave for a five-to-thirty-person team</h1>
+    <p class="lede">Biometric is overkill, a dedicated app goes uninstalled, and the notebook behind the counter has three handwritings in it — so staff message the owner and the owner ends up with a WhatsApp thread instead of a record. This turns the thread into an append-only register, and writes the messages back for you to send yourself.</p>
+    <div class="who">
+      <span class="pill">Repair crews, clinics, caterers, vans, cleaning teams, shops with branches</span>
+      <span class="pill reg">Labor Code arts. 82–95 (PH) · Shops &amp; Establishments Acts (IN)</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+
+    <p><strong>It keeps a ledger you cannot quietly rewrite.</strong> Every check-in, check-out, leave request, decision, correction and note is <em>appended</em> with its own number, the working day it is about, the day and the minute it was written up, and where it came from. There is no edit and no delete anywhere in this tool. A mistake is fixed by appending a <strong>correction</strong> that names the entry it supersedes and says what was wrong — and both stay in the register, because attendance and leave are employment records, and a record that can be quietly rewritten is not a record.</p>
+
+    <p><strong>Nothing is back-dated silently.</strong> Writing up Saturday on Monday is ordinary — a shop does not stop to type on a Saturday — and the register takes it. It just never takes it invisibly. An entry for a past day will not go in without a reason, it carries the day it was actually written, and the day screen, the monthly sheet and the CSV export all mark it. An entry for a day that has <em>not happened yet</em> is refused outright, and so is a punch at a time later than the clock.</p>
+
+    <p><strong>It can tell when the file has been edited behind its back.</strong> Each entry is hashed together with the one before it. Change a time in a text editor and the chain breaks from that entry onwards; the tool says so on screen, in the export, and on the face of every monthly sheet built from it. It does not undo the edit, and there is deliberately no button that "repairs" the chain — a repair button is a hide-the-edit button.</p>
+
+    <p><strong>It answers the question at four in the afternoon.</strong> Who is in, who is out, who has a check-in with no check-out against it, who is on approved leave, and who has nothing recorded at all. A day with a check-in and no check-out carries <strong>no hours</strong>: an end time nobody gave is not a number this tool will invent onto somebody's time sheet.</p>
+
+    <p><strong>It produces the sheet payroll actually needs.</strong> Days present against working days, leave in half days, hours, overtime, hours worked on a weekly off, night hours, late arrivals, short time, how many entries were written up late, how many days carry a correction — and, only if you have entered a day's wage, what the month comes to. It downloads as a CSV any spreadsheet opens.</p>
+
+    <p><strong>It writes the messages and hands them to you.</strong> The day's roster for the group chat; a chase for a missing check-out; a query about a day with nothing on it; how to check in; the answer to a leave request; one person's month, which is the message that heads off most of the arguments at the end of it. Each one comes as text to copy and a <code>wa.me</code> address that opens WhatsApp with the message already typed into the box.</p>
+
+    <h2>It prepares messages. It cannot send them.</h2>
+    <div class="note">
+      <p>There is <strong>no WhatsApp Business API client in this tool</strong>, no access token, no webhook, and no outbound network request of any kind. You press send, in WhatsApp, on your own device.</p>
+      <p>That is a deliberate limit, not a missing feature. Sending from a program means a Meta account, a message template approved in advance, a sender number that can be restricted, and your staff roster passing through a third party's servers. For a nine-person shop that is the wrong trade, and all of it would break the one promise this tool makes: the register stays on your machine.</p>
+    </div>
+
+    <h2>Who it's for</h2>
+    <p>Micro-firms with field or hybrid staff in <strong>India</strong> and the <strong>Philippines</strong>: aircon and appliance repair, electricians and plumbers, small clinics and labs, catering crews, delivery and service vans, security details, cleaning teams, small site crews, and shops with two or three branches. The places where the person who runs the rota also does the work, and where five to thirty people is the whole company.</p>
+    <p>It handles several sites, people who work away from the premises, five-day and six-day weeks, night shifts that run past midnight, and days with more than one session in them — site, lunch, second site.</p>
+
+    <h2>A worked example</h2>
+    <p>Dela Cruz Aircon Services, three people, a shop and a van. Monday.</p>
+
+    <ol class="steps">
+      <li><strong>08:04.</strong> Mila messages <em>IN 08:04, at the shop</em>. The owner types it into the quick punch line. Her shift starts at 08:00 and the grace period is ten minutes, so the day is not marked late. Entry 1.</li>
+      <li><strong>09:22.</strong> Ariel messages <em>IN</em> with a pin, from the hotel job in Pasay. The owner pastes the coordinates into the <em>where</em> box exactly as they arrived — the tool asks no device for a position and looks nothing up. Entry 2. His shift starts at 09:00, so the day is flagged <em>in at 09:22, 0h 22m after the 09:00 start</em>.</li>
+      <li><strong>Ben has sent nothing</strong>, because last week he asked for today off. His request is entry 13 and the approval is entry 14, so the roster shows him on <em>Vacation leave</em>, not absent. Had nobody answered the request, he would show as absent — an unanswered request is not leave, and the tool will not pretend otherwise.</li>
+      <li><strong>Closing time.</strong> Ariel never sent an OUT. The roster shows him with a check-in and no check-out, and his day carries <em>nought hours</em>. The owner opens <strong>WhatsApp messages</strong>, which has already written: <em>"Hello Ariel Santos. Our register has you checking in at 09:22 on 2026-12-14 but no check-out against it, so the day has no hours on it. What time did you finish?"</em> — with a link that opens WhatsApp with that text in the box.</li>
+      <li><strong>Tuesday morning.</strong> Ariel replies: 19:30. The owner records it for Monday. The register accepts it, asks for a reason, and stamps it: <em>recorded as entry 12, and marked as written up 1 day(s) after 2026-12-14</em>. Ariel's Monday is now 09:00 to 19:30, ten and a half hours, two and a half of them overtime.</li>
+      <li><strong>The owner typed 15:00 by mistake first.</strong> That entry is not edited and not deleted. A correction goes in — <em>"typed 15:00 but Ariel finished at 19:30 on the hotel job"</em> — and the wrong entry stays in the register with its number struck through, pointing at the correction that replaced it. The day's arithmetic uses the right figure; the audit trail keeps both.</li>
+      <li><strong>End of the month.</strong> The sheet reads: Ariel, 2 of 23 working days present, 10h 38m worked, 2h 30m overtime, one late arrival of twelve minutes, one entry written up late, one day with a correction on it, <strong>PHP 1,792.98</strong> — his day's wage for the days present, plus the overtime minutes at the ordinary rate plus article 87's twenty-five per cent, worked out in whole centavos. Three days across the team still have no check-out against them, and the sheet says so at the top, because those days carry no hours and have to be settled before payroll runs.</li>
+    </ol>
+
+    <h2>The rules it implements</h2>
+    <p>Every figure below is a <strong>field you can change</strong>, and the tool's arithmetic follows your figure once you have set one.</p>
+
+    <h3>The Philippines</h3>
+    <p>From the <strong>Labor Code of the Philippines (Presidential Decree No. 442, as amended)</strong>:</p>
+    <ul>
+      <li><strong>Article 83</strong> — the normal hours of work shall not exceed <strong>eight hours a day</strong>. That is the default length of a working day here; anything beyond it is overtime.</li>
+      <li><strong>Article 86</strong> — a <strong>night shift differential of not less than ten per cent</strong> of the regular wage for each hour worked between <strong>ten in the evening and six in the morning</strong>. The tool counts the minutes inside that window exactly, including across midnight.</li>
+      <li><strong>Article 87</strong> — <strong>overtime</strong> is the regular wage plus <strong>at least twenty-five per cent</strong>, and <strong>at least thirty per cent</strong> for work on a rest day or a holiday. Those are the default premiums.</li>
+      <li><strong>Article 91</strong> — a <strong>weekly rest period of not less than twenty-four consecutive hours</strong> after every six consecutive normal working days. Each person carries a weekly off and an optional second one. A rest day somebody actually worked is priced at the rest-day premium and is <em>not</em> also counted as an ordinary present day.</li>
+      <li><strong>Article 95</strong> — <strong>service incentive leave</strong>: five days with pay a year for an employee who has rendered at least one year of service. And <strong>article 95(b)</strong> takes the establishment out of it where it <strong>regularly employs fewer than ten employees</strong>. Most micro-teams are on the exempt side of that line, so the tool says so plainly rather than quietly leaving five days in a column.</li>
+      <li><strong>Article 82</strong> — <strong>field personnel</strong>, meaning non-agricultural employees who regularly perform their duties away from the principal place of business and whose actual hours of work in the field cannot be determined with reasonable certainty, are outside the hours-of-work provisions. See the caveat below; the tool labels this and applies no rule from it.</li>
+    </ul>
+
+    <h3>India</h3>
+    <p>For a shop or commercial establishment, hours, the weekly holiday, overtime and leave are set by <strong>the Shops and Establishments Act of the State the establishment is registered in</strong>. It is State legislation, it differs State by State, and so <strong>this tool ships no State figure at all</strong>. It names the Act and asks you.</p>
+    <p>What it does ship as a starting point are the nearest national comparators, labelled as comparators:</p>
+    <ul>
+      <li><strong>Factories Act, 1948, section 51</strong> — forty-eight hours a week, the default weekly ceiling.</li>
+      <li><strong>Factories Act, 1948, section 59</strong> — overtime at <strong>twice the ordinary rate of wages</strong>, which is also the rate in <strong>rule 25 of the Minimum Wages (Central) Rules, 1950</strong> for employment in the central sphere. That is the default Indian overtime premium. Most State Shops and Establishments Acts adopt twice the ordinary rate too — <em>check yours</em>.</li>
+    </ul>
+    <p>India has <strong>no national night shift differential</strong> that we could cite. Several State Acts restrict night work rather than pricing it, so the Indian defaults carry a night premium of <strong>nought</strong>, and you enter what you actually pay.</p>
+
+    <h2>Where this tool deliberately ships nothing</h2>
+    <details class="assumptions" open>
+      <summary>Every figure, and what it is based on</summary>
+      <p><strong>No Indian State figures.</strong> Not hours, not leave, not overtime. Every State has its own Act and reproducing thirty of them would be thirty places for them to go out of date.</p>
+      <p><strong>No leave entitlements, in either market.</strong> How many days of casual, sick, earned, vacation or service incentive leave somebody gets is a contract term or a State Act. The roster asks for the number per person; the tool asserts none.</p>
+      <p><strong>No record retention period.</strong> Three years is the retention commonly cited for Philippine employment records under the Omnibus Rules Implementing the Labor Code, and India's is set State by State. The field defaults to three and is labelled <em>check the current rule where you are</em>.</p>
+      <p><strong>No wage rates, no minimum wage, no statutory deductions.</strong> You enter a day's wage; the tool does arithmetic with it. There is no minimum wage table here, no SSS, PhilHealth, Pag-IBIG, EPF, ESI, PF or income tax, and no thirteenth-month pay. It is not a payroll system.</p>
+      <p><strong>No public holidays.</strong> Neither market's list is stable enough to ship, and Philippine holiday pay has rules of its own that depend on the kind of holiday. A holiday worked shows as an ordinary day; a holiday not worked shows as an absence unless you record leave against it. Use a note against the day.</p>
+      <p><strong>The grace period on a late arrival — ten minutes.</strong> This tool's own convention. No law fixes it. Set your own, or set it to nought.</p>
+      <p><strong>A present day is paid as a full day.</strong> Short time is reported in its own column rather than docked, because docking it is a decision about somebody's contract and not an arithmetic one a tool should make silently.</p>
+    </details>
+
+    <h2>What it stores, and who can read it</h2>
+    <p><strong>One plain JSON file</strong>, at the path given by <code>-data</code>, printed when the tool starts and shown in the interface. It holds your staff's names, phone numbers, working hours, wages, leave and every entry in the register — an employment record about identifiable people, and worth treating as one.</p>
+    <p>It is written <strong>atomically</strong> — to a temporary file in the same directory, flushed to disk, then renamed into place — so an interrupted write cannot corrupt what you already had. It is written with <strong>owner-only permissions, mode 0600</strong>, on macOS and Linux; on Windows it inherits the folder's permissions, which are usually wider, so put it under your own user profile.</p>
+    <p><strong>Who can read it:</strong> the account that runs this tool, anybody with administrator or root rights on the machine, and anybody holding a copy of a folder it is synced or backed up into. If the file would land in a shared Dropbox, a team drive or a shared user account, point <code>-data</code> somewhere else. Nothing is encrypted — if the machine is shared or it travels, use the disk encryption your operating system already has.</p>
+    <p><strong>No photo is ever stored and no location is ever requested.</strong> A punch can carry a <em>reference</em> to where a selfie is kept on your own machine — a path or a note in your own words — and the tool never reads it, copies it or sends it anywhere. The place on a punch is the text the staff member sent you; this tool asks no device for a position and looks nothing up.</p>
+    <p>Nothing else leaves your machine. The interface is embedded in the binary, the tool binds to loopback by default, and it makes <strong>no outbound network call of any kind</strong> — no account, no telemetry, no analytics, no update check, no third-party script or font.</p>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre># build it once, then run the binary anywhere
+go build -o whatsapp-attendance-leave-micro-teams .
+./whatsapp-attendance-leave-micro-teams
+
+# or run it straight from the source directory
+go run .
+
+# choose a different port or data file
+./whatsapp-attendance-leave-micro-teams -addr 127.0.0.1:8137 -data ~/attendance.json
+
+# run the tests
+go test ./...</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. It binds to the loopback address, so it is not reachable from your network unless you deliberately change <code>-addr</code>.</p>
+    <p>Start on the <strong>Roster</strong> screen: your people, their WhatsApp numbers in international form, shift times, weekly off, and a day's wage if you want the money columns. Then record entries as the messages come in, and work through the <strong>WhatsApp messages</strong> screen at closing time.</p>
+    <p>If you put the tool on a LAN address, staff on the shop wifi can tick themselves in and out. Think before you do: that address has no login on it, so anybody on that network can record attendance as anybody. It is fine for a shop's own wifi and wrong for a café's.</p>
+
+    <h2>Features</h2>
+    <div class="featgrid">
+      <div class="feat">
+        <h3>An append-only register</h3>
+        <p>No edit, no delete, anywhere. A mistake is fixed by appending a correction that names what it supersedes and says why. Both stay, and every sheet shows which days carry one.</p>
+      </div>
+      <div class="feat">
+        <h3>No silent back-dating</h3>
+        <p>An entry about an earlier day needs a reason, carries the day it was written up, and is marked wherever it appears. An entry about tomorrow is refused.</p>
+      </div>
+      <div class="feat">
+        <h3>A hash chain over the ledger</h3>
+        <p>Each entry is hashed with the one before it, so an edit to the data file shows up as a broken chain from that entry onwards — reported, never repaired.</p>
+      </div>
+      <div class="feat">
+        <h3>The day's roster</h3>
+        <p>In, out, no check-out, on approved leave, nothing recorded. Late arrivals measured against each person's own shift with your own grace period.</p>
+      </div>
+      <div class="feat">
+        <h3>Sessions, not one punch a day</h3>
+        <p>Site, lunch, second site — several in-and-out pairs a day. Night shifts are measured through midnight rather than as a negative.</p>
+      </div>
+      <div class="feat">
+        <h3>A monthly sheet for payroll</h3>
+        <p>Days, leave in half days, hours, overtime, rest-day and night hours, late and short time, and the audit columns. CSV for your spreadsheet.</p>
+      </div>
+      <div class="feat">
+        <h3>Money in whole centavos</h3>
+        <p>Every amount is integer minor units end to end — no float arithmetic anywhere — rounded half away from zero the way a payroll clerk does it.</p>
+      </div>
+      <div class="feat">
+        <h3>Leave as a conversation</h3>
+        <p>A request is one entry, the answer another, and changing your mind a third. Only an approved request keeps somebody off the absent list.</p>
+      </div>
+      <div class="feat">
+        <h3>Messages prepared, never sent</h3>
+        <p>Six kinds of message, each with text to copy and a wa.me address you click. Downloadable as a plain text file for the whole day at once.</p>
+      </div>
+      <div class="feat">
+        <h3>Several sites and shifts</h3>
+        <p>Branches and crews kept apart, five- and six-day weeks, per-person shift times, people who work away from the premises flagged as such.</p>
+      </div>
+      <div class="feat">
+        <h3>A roster you type once</h3>
+        <p>In and out as a CSV. A bad row produces a warning naming the line, not a refused file — and an import never touches the register of entries.</p>
+      </div>
+      <div class="feat">
+        <h3>Nobody is ever deleted</h3>
+        <p>Somebody who leaves gets a last working day. The days they worked stay against their name, and days outside employment are not absences.</p>
+      </div>
+    </div>
+
+    <h2>What it does not do</h2>
+    <div class="note">
+      <p><strong>It is not a payroll system and it is not legal advice.</strong> It produces days, hours, and a gross figure from a day's wage you type in. It knows nothing about minimum wages, SSS, PhilHealth, Pag-IBIG, EPF, ESI, PF, income tax, thirteenth-month pay, holiday pay or statutory deductions, it files nothing with anybody, and it is connected to no government system.</p>
+      <p><strong>An absence only means nothing was recorded.</strong> It is not a finding that somebody did not work. Ask before the sheet goes to payroll — the tool writes that message for you.</p>
+      <p><strong>Weekly and monthly ceilings are reported, never enforced.</strong> This tool will not stop you recording a sixty-hour week. It will show you one.</p>
+      <p><strong>Field personnel is a label here, not a rule.</strong> Whether somebody is genuinely field personnel under article 82, and what follows if they are, is a contested legal question — and keeping a register like this one is itself one of the things that can make hours "determinable with reasonable certainty". Take advice; do not read this tool's output as the answer.</p>
+      <p><strong>The hash chain is tamper evidence, not tamper proofing.</strong> Somebody who rewrites the file with this tool's own code could rebuild it. It catches the realistic case — a time nudged in a text editor — and it lets an honest register prove it has not been altered since it was written.</p>
+      <p><strong>Deleting somebody is deliberately impossible.</strong> You give them a last working day instead. If you must honour an erasure request, that is a decision about the data file itself, and the chain will then show the file was changed outside this tool. That is the honest outcome, not a bug.</p>
+      <p><strong>It reads no WhatsApp messages.</strong> Somebody types in what the message said. The source column records that it came from WhatsApp — weaker evidence than a punch the staff member entered themselves — and the tool keeps the two apart rather than blurring them.</p>
+      <p>Confirm every rule, rate, entitlement and retention period with your State's labour department in India, or with DOLE in the Philippines, before you act on anything here.</p>
+    </div>
+
+    <h2>Source</h2>
+    <pre>https://github.com/Sreenivas-Sadhu-Prabhakara/whatsapp-attendance-leave-micro-teams</pre>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
