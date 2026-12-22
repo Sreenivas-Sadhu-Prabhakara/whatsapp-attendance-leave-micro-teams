@@ -534,10 +534,10 @@
       body.appendChild(totals);
 
       var wrap = el("div", "tablewrap");
-      var table = el("table", "breakdown board");
+      var table = el("table", "breakdown board stack");
       var head = el("tr");
-      ["Who", "Present", "Leave", "Not recorded", "Weekly offs", "Hours", "Over", "Night", "Late", "Short", "Written up late", "Comes to"]
-        .forEach(function (name, index) { head.appendChild(el("th", index === 0 ? null : "num", name)); });
+      var names = ["Who", "Present", "Leave", "Not recorded", "Weekly offs", "Hours", "Over", "Night", "Late", "Short", "Written up late", "Comes to"];
+      names.forEach(function (name, index) { head.appendChild(el("th", index === 0 ? null : "num", name)); });
       table.appendChild(head);
 
       sheet.rows.forEach(function (row) {
@@ -549,7 +549,8 @@
         tr.appendChild(el("td", "num", row.presentDays + " / " + row.expected));
         tr.appendChild(el("td", "num", halves(row.leaveHalves)));
         tr.appendChild(el("td", "num", row.absentDays));
-        tr.appendChild(el("td", "num", row.restDays + (row.restDaysWorked ? " (+" + row.restDaysWorked + " worked)" : "")));
+        tr.appendChild(el("td", "num", row.restDays + (row.restDaysWorked ? " (+" + row.restDaysWorked + " worked" +
+          (row.restBeyondMinutes ? ", " + minutes(row.restBeyondMinutes) + " past a normal day" : "") + ")" : "")));
         tr.appendChild(el("td", "num", row.worked));
         tr.appendChild(el("td", "num", row.overtimeMinutes ? minutes(row.overtimeMinutes) : "—"));
         tr.appendChild(el("td", "num", row.nightMinutes ? minutes(row.nightMinutes) : "—"));
@@ -557,11 +558,15 @@
         tr.appendChild(el("td", "num", row.shortMinutes ? minutes(row.shortMinutes) : "—"));
         tr.appendChild(el("td", "num", row.backDatedDays + (row.correctedDays ? " · " + row.correctedDays + " corrected" : "")));
         tr.appendChild(el("td", "num", row.priced ? row.gross : "no wage set"));
+        names.forEach(function (name, index) { tr.children[index].setAttribute("data-label", name); });
         table.appendChild(tr);
       });
       wrap.appendChild(table);
       body.appendChild(wrap);
 
+      if (sheet.rows.some(function (row) { return row.priced; })) {
+        body.appendChild(el("p", "paybasis", "Worked out at: " + sheet.payBasis + ". Change these under Register & settings."));
+      }
       if (sheet.rows.length === 0) {
         body.appendChild(el("p", "empty", "Nobody was on the roster in " + sheet.label + "."));
       }
@@ -913,9 +918,7 @@
       button.addEventListener("click", function () {
         api("POST", "api/params/take", { key: item.key }).then(function (fresh) {
           state = fresh;
-          byId("p-rest-beyond").value = state.params.restDayBeyondBasisPoints;
-          byId("p-nighton").value = state.params.nightOnHourRate ? "hour" : "plain";
-          byId("p-retention").value = state.params.retentionYears;
+          writeParams(state.params);
           clear(byId("sheet-body"));
           flash("Saved. " + item.action + ". Work out any month again to see the new amounts.", "ok");
           return refresh();
@@ -936,29 +939,18 @@
     }).catch(fail);
   });
 
-  byId("params-reset").addEventListener("click", function () {
+  /* The picked market's own figures. The firm's name and headcount stay. */
+  function marketDefaults() {
     if (!state) return;
-    var defaults = state.defaults;
-    var keep = { market: byId("p-market").value, business: byId("p-business").value };
-    writeParams({
-      market: keep.market,
-      business: keep.business,
-      normalMinutes: defaults.normalMinutes,
-      weeklyMinutes: defaults.weeklyMinutes,
-      graceMinutes: defaults.graceMinutes,
-      overtimeBasisPoints: defaults.overtimeBasisPoints,
-      restDayOvertimeBasisPoints: defaults.restDayOvertimeBasisPoints,
-      restDayBeyondBasisPoints: defaults.restDayBeyondBasisPoints,
-      nightBasisPoints: defaults.nightBasisPoints,
-      nightOnHourRate: defaults.nightOnHourRate,
-      nightStart: defaults.nightStart,
-      nightEnd: defaults.nightEnd,
-      currency: defaults.currency,
-      retentionYears: defaults.retentionYears,
+    var market = byId("p-market");
+    writeParams(Object.assign({}, state.defaults[market.value], {
+      business: byId("p-business").value,
       headcount: Number(byId("p-headcount").value)
-    });
-    flash("Back to the defaults for this market. Press save to keep them.", "warn");
-  });
+    }));
+    flash("These are now the starting figures for " + market.options[market.selectedIndex].text + ". Press save to keep them.", "warn");
+  }
+  byId("params-reset").addEventListener("click", marketDefaults);
+  byId("p-market").addEventListener("change", marketDefaults);
 
   byId("import-run").addEventListener("click", function () {
     var file = byId("import-file").files[0];

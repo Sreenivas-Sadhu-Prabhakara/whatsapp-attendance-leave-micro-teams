@@ -318,3 +318,48 @@ func TestOutOfDateFiguresAreNamedAndTakenOneAtATime(t *testing.T) {
 		t.Errorf("retention = %d, %v; want 5", taken.RetentionYears, err)
 	}
 }
+
+// Picking the Philippines used to keep India's figures: double time by day and
+// no night differential at all, with nothing said.
+func TestARegisterHoldingTheOtherMarketsFiguresIsNamed(t *testing.T) {
+	p := DefaultParams(India)
+	p.Market, p.Business, p.GraceMinutes = Philippines, "Reyes Aircon", 5
+	items := p.OutOfDate()
+	if len(items) != 1 || items[0].Key != "other-market" || !items[0].Pay {
+		t.Fatalf("got %+v, want the one other-market notice", items)
+	}
+	got, err := p.TakeFigure("other-market")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := DefaultParams(Philippines)
+	want.Business, want.GraceMinutes, want.RetentionYears = "Reyes Aircon", 5, 5
+	if got != want {
+		t.Errorf("got  %+v\nwant %+v", got, want)
+	}
+	if left := got.OutOfDate(); len(left) != 0 {
+		t.Errorf("still out of date: %+v", left)
+	}
+
+	p = DefaultParams(Philippines)
+	p.Market = India
+	if got, err = p.TakeFigure("other-market"); err != nil || got != DefaultParams(India) {
+		t.Errorf("India: got %+v, %v", got, err)
+	}
+}
+
+func TestPayBasisNamesTheRatesApplied(t *testing.T) {
+	ph := DefaultParams(Philippines)
+	want := "past 8h 00m on a working day 125%; weekly off 130% up to 8h 00m and 169% past it; 22:00 to 06:00 adds 10% of that hour's own rate"
+	if got := ph.PayBasis(); got != want {
+		t.Errorf("got  %q\nwant %q", got, want)
+	}
+	want = "past 8h 00m on a working day 200%; weekly off 200% for every hour; no night differential"
+	if got := DefaultParams(India).PayBasis(); got != want {
+		t.Errorf("got  %q\nwant %q", got, want)
+	}
+	ph.RestDayOvertimeBasisPoints, ph.NightOnHourRate = 3550, false
+	if got := ph.PayBasis(); !strings.Contains(got, "135.5% up to 8h 00m and 176.15% past it") || !strings.Contains(got, "the plain hourly rate") {
+		t.Errorf("got %q", got)
+	}
+}

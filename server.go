@@ -87,9 +87,10 @@ type stateResponse struct {
 	Messages  []labelled            `json:"messageKinds"`
 	Statuses  []string              `json:"leaveStatuses"`
 	Weekdays  []string              `json:"weekdays"`
-	Defaults  attendance.Params     `json:"defaults"`
-	SIL       silInfo               `json:"serviceIncentiveLeave"`
-	MinReason int                   `json:"minReasonLength"`
+	// Defaults is by market, so picking the other one can show its figures.
+	Defaults  map[attendance.Market]attendance.Params `json:"defaults"`
+	SIL       silInfo                                 `json:"serviceIncentiveLeave"`
+	MinReason int                                     `json:"minReasonLength"`
 }
 
 type labelled struct {
@@ -113,7 +114,9 @@ func (s *Server) handleState(w http.ResponseWriter, r *http.Request) {
 		Sites:     []string{},
 		MinReason: attendance.MinReasonLength,
 	}
+	out.Defaults = map[attendance.Market]attendance.Params{}
 	for _, market := range attendance.AllMarkets() {
+		out.Defaults[market] = attendance.DefaultParams(market)
 		out.Markets = append(out.Markets, labelled{string(market), market.Label()})
 	}
 	for _, source := range attendance.AllSources() {
@@ -132,7 +135,6 @@ func (s *Server) handleState(w http.ResponseWriter, r *http.Request) {
 	s.store.Read(func(register *attendance.Register) {
 		out.Params = register.Params
 		out.OutOfDate = register.Params.OutOfDate()
-		out.Defaults = attendance.DefaultParams(register.Params.Market)
 		out.Roster = append(out.Roster, register.Roster...)
 		out.Sites = append(out.Sites, register.Sites()...)
 		out.Chain = register.Verify()

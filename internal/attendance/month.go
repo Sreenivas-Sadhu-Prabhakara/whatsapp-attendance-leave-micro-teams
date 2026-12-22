@@ -209,6 +209,8 @@ type MonthSheet struct {
 	// Chain is the state of the ledger the sheet was built from. A sheet built
 	// on a ledger whose chain is broken says so on its face.
 	Chain ChainCheck `json:"chain"`
+	// PayBasis is the rates the amounts were worked out at, in words.
+	PayBasis string `json:"payBasis"`
 	// OutOfDate is the saved pay figures the sheet was worked out with that no
 	// longer match the rule. A sheet built on them says so on its face.
 	OutOfDate []Outdated `json:"outOfDate"`
@@ -226,6 +228,7 @@ func (r *Register) Month(year int, month time.Month, site string, allSites bool)
 		Currency: r.Params.Currency,
 		Chain:    r.Verify(),
 
+		PayBasis:  r.Params.PayBasis(),
 		OutOfDate: []Outdated{},
 	}
 	for _, item := range r.Params.OutOfDate() {

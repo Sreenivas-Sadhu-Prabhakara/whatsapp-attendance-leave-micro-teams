@@ -334,7 +334,11 @@ func (r *Register) MonthSummaryDraft(code string, year int, month time.Month) (D
 		lines = append(lines, bullet("Overtime: "+row.Overtime))
 	}
 	if row.RestDaysWorked > 0 {
-		lines = append(lines, bullet(fmt.Sprintf("Worked on %d weekly off(s): %s", row.RestDaysWorked, HoursMinutes(row.RestWorkedMinutes))))
+		rest := fmt.Sprintf("Worked on %d weekly off(s): %s", row.RestDaysWorked, HoursMinutes(row.RestWorkedMinutes))
+		if row.RestBeyondMinutes > 0 {
+			rest += ", " + HoursMinutes(row.RestBeyondMinutes) + " of it past a normal day"
+		}
+		lines = append(lines, bullet(rest))
 	}
 	if row.NightMinutes > 0 {
 		lines = append(lines, bullet("Night hours: "+HoursMinutes(row.NightMinutes)))
@@ -352,8 +356,11 @@ func (r *Register) MonthSummaryDraft(code string, year int, month time.Month) (D
 		lines = append(lines, "", "Tell me if anything is wrong before payroll goes.")
 	}
 
-	return r.draftFor(MonthSummaryMessage, person, strings.Join(lines, "\n"),
-		"Send this before you run payroll, not after. It is cheaper to settle a disputed day now."), nil
+	note := "Send this before you run payroll, not after. It is cheaper to settle a disputed day now."
+	if row.Priced && len(sheet.OutOfDate) > 0 {
+		note = "Do not send this amount yet: it still uses out-of-date pay settings. See the notice at the top of the page. " + note
+	}
+	return r.draftFor(MonthSummaryMessage, person, strings.Join(lines, "\n"), note), nil
 }
 
 // halvesText renders half days as "3½" or "4".

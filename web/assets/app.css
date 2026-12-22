@@ -83,6 +83,8 @@ table.board button { font: inherit; font-size: .76rem; cursor: pointer; padding:
   border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); }
 table.board button:hover { color: var(--ink); border-color: var(--ink-3); }
 
+.paybasis { font-size: .85rem; color: var(--ink-2); margin: 12px 0; }
+
 /* leave cards */
 .leaverow { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
   padding: 14px 16px; margin: 10px 0; border-left: 3px solid var(--line-2); }
@@ -142,6 +144,13 @@ table.board button:hover { color: var(--ink); border-color: var(--ink-3); }
   .row2, .row3, .siteline, .quickrow { grid-template-columns: 1fr; }
   .counts .c { flex-basis: calc(50% - 5px); }
   #data-file { display: none; }
+  /* The amount is the last of twelve columns: one labelled line per figure. */
+  table.stack { min-width: 0; }
+  table.stack tr:first-child { display: none; }
+  table.stack, table.stack tbody, table.stack tr { display: block; }
+  table.stack tr { padding: 8px 0; border-bottom: 1px solid var(--line-2); }
+  table.stack td { display: flex; justify-content: space-between; gap: 12px; padding: 3px 4px; border: none; }
+  table.stack td + td::before { content: attr(data-label); font-family: var(--sans); color: var(--ink-3); }
   .brand .tag { display: none; }
 }
 
@@ -151,4 +160,6 @@ table.board button:hover { color: var(--ink); border-color: var(--ink-3); }
   .draft, .leaverow, .sheet { break-inside: avoid; }
   .hero .lede, .hero .who { display: none; }
   .panel p.hint { display: none; }
+  .tablewrap { overflow: visible; }
+  table.board { min-width: 0; font-size: .72rem; }
 }

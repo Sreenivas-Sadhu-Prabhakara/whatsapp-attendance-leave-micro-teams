@@ -151,7 +151,7 @@ type Params struct {
 
 	// NormalMinutes is a full working day; anything beyond it is overtime.
 	NormalMinutes int `json:"normalMinutes"`
-	// WeeklyMinutes is the weekly ceiling, reported but not enforced.
+	// WeeklyMinutes is the owner's note of the weekly ceiling. Nothing uses it.
 	WeeklyMinutes int `json:"weeklyMinutes"`
 	// GraceMinutes is how late an arrival may be before it counts as late.
 	GraceMinutes int `json:"graceMinutes"`
@@ -283,6 +283,17 @@ type Outdated struct {
 // wrong, or that belong to the other market.
 func (p Params) OutOfDate() []Outdated {
 	out := []Outdated{}
+	// Until 22 December 2026 the settings screen kept the first market's
+	// figures when the owner picked the other one, with no word about it.
+	if other, found := p.otherMarketFigures(); found {
+		return append(out, Outdated{
+			Key: "other-market", Pay: true,
+			Text: fmt.Sprintf("This register is set to %s, but its overtime, weekly-off and night figures are the ones this tool starts %s with. "+
+				"An earlier version kept them when the market was changed, so check months already paid. "+
+				"%s: %s.", p.Market.Label(), other.Market.Label(), p.Market.Label(), DefaultParams(p.Market).PayBasis()),
+			Action: "Use the figures for " + p.Market.Label(),
+		})
+	}
 	switch p.Market {
 	case Philippines:
 		if p.RestDayBeyondBasisPoints == 0 {
@@ -317,6 +328,47 @@ func (p Params) OutOfDate() []Outdated {
 	return out
 }
 
+// otherMarketFigures is the other market's defaults, when this register's three
+// premiums are exactly those.
+func (p Params) otherMarketFigures() (Params, bool) {
+	for _, market := range AllMarkets() {
+		other := DefaultParams(market)
+		if market != p.Market &&
+			p.OvertimeBasisPoints == other.OvertimeBasisPoints &&
+			p.RestDayOvertimeBasisPoints == other.RestDayOvertimeBasisPoints &&
+			p.NightBasisPoints == other.NightBasisPoints {
+			return other, true
+		}
+	}
+	return Params{}, false
+}
+
+// PayBasis says in one line what the sheet's amounts are worked out at, so a
+// reader can tell which rates were applied. Percentages are of the hourly rate.
+func (p Params) PayBasis() string {
+	percent := func(basisPoints int64) string {
+		text := fmt.Sprintf("%d.%02d", basisPoints/100, basisPoints%100)
+		return strings.TrimSuffix(strings.TrimRight(text, "0"), ".") + "%"
+	}
+	rest := 10000 + int64(p.RestDayOvertimeBasisPoints)
+	day := HoursMinutes(p.NormalMinutes)
+	text := fmt.Sprintf("past %s on a working day %s", day, percent(10000+int64(p.OvertimeBasisPoints)))
+	if p.RestDayBeyondBasisPoints > 0 {
+		text += fmt.Sprintf("; weekly off %s up to %s and %s past it",
+			percent(rest), day, percent(rest*(10000+int64(p.RestDayBeyondBasisPoints))/10000))
+	} else {
+		text += fmt.Sprintf("; weekly off %s for every hour", percent(rest))
+	}
+	if p.NightBasisPoints == 0 {
+		return text + "; no night differential"
+	}
+	on := "the plain hourly rate"
+	if p.NightOnHourRate {
+		on = "that hour's own rate"
+	}
+	return text + fmt.Sprintf("; %s to %s adds %s of %s", p.NightStart, p.NightEnd, percent(int64(p.NightBasisPoints)), on)
+}
+
 // TakeFigure replaces one out-of-date figure with the current one and leaves
 // every other setting as it is.
 func (p Params) TakeFigure(key string) (Params, error) {
@@ -325,6 +377,21 @@ func (p Params) TakeFigure(key string) (Params, error) {
 			continue
 		}
 		switch key {
+		case "other-market":
+			// Hours, grace, business and headcount are the firm's own and stay.
+			other, _ := p.otherMarketFigures()
+			fresh := DefaultParams(p.Market)
+			p.OvertimeBasisPoints = fresh.OvertimeBasisPoints
+			p.RestDayOvertimeBasisPoints = fresh.RestDayOvertimeBasisPoints
+			p.RestDayBeyondBasisPoints = fresh.RestDayBeyondBasisPoints
+			p.NightBasisPoints = fresh.NightBasisPoints
+			p.NightOnHourRate = fresh.NightOnHourRate
+			if p.Currency == other.Currency {
+				p.Currency = fresh.Currency
+			}
+			if p.RetentionYears < fresh.RetentionYears {
+				p.RetentionYears = fresh.RetentionYears
+			}
 		case "rest-day-beyond":
 			p.RestDayBeyondBasisPoints = PHRestDayBeyondBasisPoints
 		case "night-on-hour-rate":

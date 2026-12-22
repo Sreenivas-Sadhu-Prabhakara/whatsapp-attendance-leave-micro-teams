@@ -133,6 +133,7 @@ func WriteMonthCSV(w io.Writer, sheet MonthSheet) error {
 		fmt.Sprintf("chain_intact=%t", sheet.Chain.Intact),
 		sheet.Chain.Problem,
 		"out_of_date_pay_figures=" + strings.Join(outdated, " "),
+		"pay_basis=" + sheet.PayBasis,
 	}); err != nil {
 		return err
 	}

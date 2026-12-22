@@ -575,6 +575,14 @@ func TestTheDefaultsAreTheOnesDocumented(t *testing.T) {
 	if ph.NightStart != attendance.MustParseMinute("22:00") || ph.NightEnd != attendance.MustParseMinute("06:00") {
 		t.Errorf("the night window is %s to %s, want 22:00 to 06:00", ph.NightStart, ph.NightEnd)
 	}
+	// The settings screen fills in the market that is picked, not the saved one.
+	var state stateResponse
+	decodeInto(t, call(t, testServer(t), "GET", "/api/state", ""), &state)
+	for _, market := range attendance.AllMarkets() {
+		if state.Defaults[market] != attendance.DefaultParams(market) {
+			t.Errorf("the %s defaults served are %+v", market, state.Defaults[market])
+		}
+	}
 	if time.Duration(ph.WeeklyMinutes)*time.Minute != 48*time.Hour {
 		t.Errorf("a working week is %d minutes", ph.WeeklyMinutes)
 	}
@@ -622,6 +630,14 @@ func TestARegisterSavedBeforeTheLawUpdateKeepsItsAmounts(t *testing.T) {
 			before.GrossMinor, len(before.OutOfDate), before.Chain.Intact)
 	}
 
+	// The message with that amount in it warns the owner before it is sent.
+	message := func() string {
+		return call(t, s, "GET", "/api/messages?kind=month-summary&staff=mila&year=2026&month=3", "").Body.String()
+	}
+	if got := message(); !strings.Contains(got, "Do not send this amount yet") {
+		t.Errorf("the month message does not warn about the old figures: %s", got)
+	}
+
 	if got := call(t, s, "POST", "/api/params/take", `{"key":"nonsense"}`); got.Code != 400 {
 		t.Errorf("an unknown figure gave status %d", got.Code)
 	}
@@ -629,6 +645,9 @@ func TestARegisterSavedBeforeTheLawUpdateKeepsItsAmounts(t *testing.T) {
 		if got := call(t, s, "POST", "/api/params/take", `{"key":"`+key+`"}`); got.Code != 200 {
 			t.Fatalf("taking %s: %d %s", key, got.Code, got.Body)
 		}
+	}
+	if got := message(); strings.Contains(got, "Do not send") || !strings.Contains(got, "3h 00m of it past a normal day") {
+		t.Errorf("the warning outlived the old figures, or the long rest day is not named: %s", got)
 	}
 	// 8 h at 130% + 3 h at 169% = 117959, and 10% of three hours at 169% = 3866.
 	after := month()
