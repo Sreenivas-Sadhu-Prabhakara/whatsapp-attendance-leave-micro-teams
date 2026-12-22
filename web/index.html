@@ -65,7 +65,7 @@
   <section class="card panel" id="panel-today">
     <h2>Who is in, who is out, who is unaccounted for</h2>
     <div class="counts" id="day-counts"></div>
-    <div class="tablewrap">
+    <div tabindex="0" class="tablewrap">
       <table class="breakdown board" id="day-table">
         <thead>
           <tr>
@@ -287,7 +287,7 @@
   <section class="card panel" id="panel-roster" hidden>
     <h2>Roster</h2>
     <p class="hint">A directory, not a ledger: a misspelt name is corrected in place. The short code is what every entry in the register points at, so saving under a different code makes a new person rather than renaming the old one. Nobody is ever deleted — give them a last working day and the days they did work stay against their name.</p>
-    <div class="tablewrap">
+    <div tabindex="0" class="tablewrap">
       <table class="breakdown board" id="roster-table">
         <thead>
           <tr><th>Code</th><th>Name</th><th>WhatsApp</th><th>Site</th><th>Shift</th><th>Weekly off</th><th class="num">Day's wage</th><th>From</th><th></th></tr>
@@ -397,7 +397,7 @@
       <button class="btn primary" type="button" id="log-run">Show the register</button>
       <a class="btn ghost" id="log-export" href="api/ledger.csv" download="attendance-log.csv">Download the whole register</a>
     </div>
-    <div class="tablewrap">
+    <div tabindex="0" class="tablewrap">
       <table class="breakdown board" id="log-table">
         <thead>
           <tr><th class="num">#</th><th>What</th><th>Who</th><th>Day</th><th>At</th><th>Written up</th><th>From</th><th>Why / where</th></tr>
@@ -498,7 +498,7 @@
 
     <h3 class="sub">Who can read this data</h3>
     <p class="hint" id="data-file-note"></p>
-    <pre id="data-file-full"></pre>
+    <pre tabindex="0" id="data-file-full"></pre>
     <p class="hint">The file holds your staff's names, phone numbers, working hours, wages and leave — an employment record about identifiable people. It is written so that <strong>only the account that runs this tool can read it</strong> (mode 0600 on macOS and Linux). Anybody who can log in as that account, or who can read a backup of it, can read the whole register: that means you, anybody with administrator rights on this machine, and anybody holding a copy of a folder it is synced or backed up into. If this file would land in a shared Dropbox, a team drive or a shared user account, point <code>-data</code> somewhere else. On Windows the file inherits the folder's permissions, which are usually wider — put it under your own user profile.</p>
     <p class="hint">Nothing here is encrypted. If the machine is shared, or it travels, use the disk encryption your operating system already has. Deleting somebody from the roster is deliberately impossible; if you need to honour an erasure request, that is a decision about the data file itself, and you make it by editing or destroying the file knowingly — at which point the register's hash chain will show that it was changed outside this tool, which is the honest outcome.</p>
 
@@ -507,7 +507,7 @@
 
     <h3 class="sub">The rules this tool uses</h3>
     <p class="hint">Plain text, to read and to copy. Every figure behind them is a field above that you can change.</p>
-    <pre>Philippines — Labor Code (Presidential Decree No. 442, as amended)
+    <pre tabindex="0">Philippines — Labor Code (Presidential Decree No. 442, as amended)
   art. 82  field personnel are outside the hours-of-work provisions when
            their actual hours in the field cannot be determined with
            reasonable certainty
@@ -545,5 +545,6 @@ India
 </footer>
 
 <script src="assets/app.js"></script>
+<script src="assets/ui.js"></script>
 </body>
 </html>
