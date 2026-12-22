@@ -71,30 +71,42 @@ at all rather than a guess.
 | Rule | Source | How this tool uses it |
 |---|---|---|
 | Normal hours of work shall not exceed **eight hours a day** | Labor Code of the Philippines (Presidential Decree No. 442, as amended), **art. 83** | The default length of a working day; anything beyond it is overtime. India's daily ceiling is set by each State's Act, and eight is the common figure, not a national one. |
-| **Night shift differential**: not less than **10%** of the regular wage for each hour worked between **10 p.m. and 6 a.m.** | Labor Code, **art. 86** | Default night premium and night window for a Philippine register. Minutes inside the window are counted exactly, including across midnight. |
-| **Overtime**: the regular wage plus at least **25%**; plus at least **30%** on a rest day or holiday | Labor Code, **art. 87** | Default overtime and rest-day premiums for a Philippine register. |
+| **Night shift differential**: not less than **10%** of the regular wage for each hour worked between **10 p.m. and 6 a.m.** | Labor Code, **art. 86** | Default night premium and night window for a Philippine register. Minutes inside the window are counted exactly, including across midnight. The article says only "regular wage"; by usual practice the 10% is taken on the rate that hour is already paid at, so overtime at night is 125% x 110% = 137.5% ([one law firm's commentary](https://www.respicio.ph/commentaries/employee-rights-to-overtime-holiday-and-night-differential-pay-5), read 22 December 2026; the DOLE Handbook was not opened). A setting switches it to the plain rate. |
+| **Overtime** on an ordinary day: the regular wage plus at least **25%** | Labor Code, **art. 87** ([text](https://lawphil.net/statutes/presdecs/pd1974/pd_442_1974.html)) | Default overtime premium for a Philippine register. |
+| **Work on the scheduled rest day**: plus at least **30%** for the first eight hours; past eight hours, that rate plus at least **30%** again, **130% x 130% = 169%** of the hourly rate | Labor Code, **arts. 93 and 87** ([text](https://lawphil.net/statutes/presdecs/pd1974/pd_442_1974.html)); long-standing, no start date | Two settings for a Philippine register, applied day by day. Before 22 December 2026 this tool paid every rest-day hour at 130%. |
 | A weekly rest period of **not less than 24 consecutive hours** after every six consecutive normal work days | Labor Code, **art. 91** | Each person carries a weekly off (and an optional second one). A rest day that was worked is priced at the rest-day premium and is not also counted as an ordinary present day. |
 | **Service incentive leave**: five days with pay a year after one year of service — and **art. 95(b)** exempts an establishment regularly employing **fewer than ten** employees | Labor Code, **art. 95** | Offered as a leave type on a Philippine register, and the tool **tells you plainly when it does not apply to you**, which for most micro-teams it does not. |
 | **Field personnel** are outside the hours-of-work provisions where their actual hours in the field cannot be determined with reasonable certainty | Labor Code, **art. 82** | A flag on the roster and a label on the sheet. The tool applies no rule from it and says why — see *Scope and accuracy*. |
-| **48 hours a week** | Factories Act, 1948, **s. 51** | The default weekly ceiling, reported not enforced. |
-| Overtime at **twice the ordinary rate of wages** | Factories Act, 1948, **s. 59**; Minimum Wages (Central) Rules, 1950, **r. 25** | The default overtime premium for an Indian register, as the nearest comparator. **Your establishment is governed by its own State's Shops and Establishments Act — check it.** |
+| **48 hours a week** | OSH (Central) Rules, 2026 under the Occupational Safety, Health and Working Conditions Code, 2020 ([PRS](https://prsindia.org/billtrack/the-occupational-safety-health-and-working-conditions-central-rules-2026)), notified 8 May 2026. Before the Codes came into force on 21 November 2025 ([note](https://www.cyrilshroff.com/wp-content/uploads/2026/05/Client-Alert-Labour-Codes-Implementation-of-Rules.pdf)): Factories Act, 1948, s. 51 | The default weekly ceiling, reported not enforced. The figure is the same before and after. |
+| Overtime at **twice the ordinary rate of wages** | OSH Code, 2020, **s. 27**, and **rule 69** of its Central Rules, 2026 ([PRS](https://prsindia.org/billtrack/the-occupational-safety-health-and-working-conditions-central-rules-2026)), from 21 November 2025. For earlier work: Factories Act, 1948, s. 59; Minimum Wages (Central) Rules, 1950, r. 25 | The default overtime premium for an Indian register, as the nearest comparator. **Your establishment is governed by its own State's Shops and Establishments Act — check it.** |
+| Keep wage and attendance registers **5 years after the last entry** (India) | Code on Wages (Central) Rules, 2026 ([guide](https://www.taxmann.com/post/blog/wages-central-rules-2026-code-on-wages-chapter-wise-guide/)), from 8 May 2026, binding the central sphere; State rules follow, e.g. [Maharashtra](https://elplaw.in/wp-content/uploads/2026/12/Maharashtra-Notifies-Labour-Code-Rules-2026-Key-Compliance-Updates-for-Employers.pdf) 5 November 2026, [Delhi](https://www.india-briefing.com/news/delhi-code-on-wages-rules-2026-employer-compliance-48139.html/) 20 November 2026 | The default retention reminder for an Indian register. |
 | Daily and weekly hours, the weekly holiday, the overtime rate and the leave for a shop or commercial establishment | **The Shops and Establishments Act of your State** | Named, not encoded. It is State legislation and it differs State by State, so this tool ships **no State figure at all**. |
 
 ### Where this tool deliberately ships nothing
 
 - **No Indian State figures.** Not for hours, not for leave entitlements, not for overtime. Every
-  State has its own Act. The defaults are the Factories Act and Central Rules comparators, labelled
+  State has its own Act. The defaults are the OSH Code and Central Rules comparators, labelled
   as comparators, and you set your own.
 - **No Indian night differential.** Several State Acts restrict night work rather than pricing it
   and we found no national figure, so the Indian defaults carry a night premium of nought.
 - **No leave entitlements.** How many days of casual, sick, earned, vacation or service incentive
   leave somebody gets is a contract term or a State Act. The roster asks you; the tool asserts
   nothing.
-- **No record retention period.** Three years is commonly cited for Philippine employment records
-  under the Omnibus Rules Implementing the Labor Code, and India's is set State by State. The field
-  defaults to three and is labelled *check the current rule where you are*.
+- **No State's own retention period.** The field defaults to five years for India (the central rules
+  above; your State's may differ) and to three for the Philippines, which is what is commonly cited
+  under the Omnibus Rules Implementing the Labor Code. It is a reminder, and the tool deletes nothing.
 - **No wage rates, no minimum wage, no statutory deductions.** You enter a day's wage; the tool
   does arithmetic with it. It is not a payroll system and does not pretend to be.
+
+### If you used this tool before 22 December 2026
+
+Your entries and settings open unchanged. Where a saved setting is out of date the tool says which
+one, since when, and gives one button that takes the current figure; until you press it the sheet
+works as before and says on its face, and in the CSV's first line, that it does. The settings
+concerned are rest-day hours past eight and the night differential's base (Philippines) and a
+three-year retention period (India). The sheet is worked out afresh each time, so after you take a
+pay figure earlier months come out higher too: compare them with what you paid. The CSV has one new
+column, at the end: `rest_day_minutes_past_normal_day`.
 
 ## Install and run
 

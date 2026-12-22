@@ -516,6 +516,11 @@
       if (!sheet.chain.intact) {
         body.appendChild(el("p", "chainbar", "This sheet was built from a register whose hash chain is broken: " + sheet.chain.problem));
       }
+      if (sheet.outOfDate.length > 0) {
+        body.appendChild(el("p", "chainbar", "The amounts below still use " + sheet.outOfDate.length +
+          " out-of-date pay setting(s), so pay may be too low. Not included yet: " +
+          sheet.outOfDate.map(function (item) { return item.action; }).join("; ") + "."));
+      }
       if (sheet.openDays > 0) {
         body.appendChild(el("p", "flash", sheet.openDays + " day(s) have a check-in and no check-out. Those days carry no hours. Settle them before payroll."));
       }
@@ -864,7 +869,9 @@
       graceMinutes: Number(byId("p-grace").value),
       overtimeBasisPoints: Number(byId("p-ot").value),
       restDayOvertimeBasisPoints: Number(byId("p-rest").value),
+      restDayBeyondBasisPoints: Number(byId("p-rest-beyond").value),
       nightBasisPoints: Number(byId("p-night").value),
+      nightOnHourRate: byId("p-nighton").value === "hour",
       nightStart: byId("p-nightstart").value,
       nightEnd: byId("p-nightend").value,
       currency: byId("p-currency").value,
@@ -881,12 +888,43 @@
     byId("p-grace").value = params.graceMinutes;
     byId("p-ot").value = params.overtimeBasisPoints;
     byId("p-rest").value = params.restDayOvertimeBasisPoints;
+    byId("p-rest-beyond").value = params.restDayBeyondBasisPoints;
     byId("p-night").value = params.nightBasisPoints;
+    byId("p-nighton").value = params.nightOnHourRate ? "hour" : "plain";
     byId("p-nightstart").value = params.nightStart;
     byId("p-nightend").value = params.nightEnd;
     byId("p-currency").value = params.currency;
     byId("p-retention").value = params.retentionYears;
     byId("p-headcount").value = params.headcount;
+  }
+
+  /* One line and one button per saved figure that is out of date. The figure
+     stays as it is until the owner presses the button. */
+  function drawOutdated() {
+    var box = byId("outdated");
+    clear(box);
+    state.outOfDate.forEach(function (item) {
+      var card = el("div", "flash");
+      card.setAttribute("data-level", "warn");
+      card.appendChild(el("p", null, item.text));
+      var buttons = el("div", "btnrow");
+      var button = el("button", "btn ghost", item.action);
+      button.type = "button";
+      button.addEventListener("click", function () {
+        api("POST", "api/params/take", { key: item.key }).then(function (fresh) {
+          state = fresh;
+          byId("p-rest-beyond").value = state.params.restDayBeyondBasisPoints;
+          byId("p-nighton").value = state.params.nightOnHourRate ? "hour" : "plain";
+          byId("p-retention").value = state.params.retentionYears;
+          clear(byId("sheet-body"));
+          flash("Saved. " + item.action + ". Work out any month again to see the new amounts.", "ok");
+          return refresh();
+        }).catch(fail);
+      });
+      buttons.appendChild(button);
+      card.appendChild(buttons);
+      box.appendChild(card);
+    });
   }
 
   byId("params-save").addEventListener("click", function () {
@@ -910,7 +948,9 @@
       graceMinutes: defaults.graceMinutes,
       overtimeBasisPoints: defaults.overtimeBasisPoints,
       restDayOvertimeBasisPoints: defaults.restDayOvertimeBasisPoints,
+      restDayBeyondBasisPoints: defaults.restDayBeyondBasisPoints,
       nightBasisPoints: defaults.nightBasisPoints,
+      nightOnHourRate: defaults.nightOnHourRate,
       nightStart: defaults.nightStart,
       nightEnd: defaults.nightEnd,
       currency: defaults.currency,
@@ -952,6 +992,8 @@
       byId("data-file-full").textContent = state.dataFile;
       byId("data-file-note").textContent =
         "Everything is in one file. Back it up by copying it; move it by pointing -data somewhere else.";
+
+      drawOutdated();
 
       var bar = byId("chainbar");
       if (state.chain.intact) {

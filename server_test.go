@@ -5,6 +5,8 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -575,5 +577,63 @@ func TestTheDefaultsAreTheOnesDocumented(t *testing.T) {
 	}
 	if time.Duration(ph.WeeklyMinutes)*time.Minute != 48*time.Hour {
 		t.Errorf("a working week is %d minutes", ph.WeeklyMinutes)
+	}
+}
+
+// A register saved by the version published before 22 December 2026 has neither
+// of the two newer pay settings. It must open, come to the same money, keep a
+// chain that verifies, and change only when the owner takes a figure.
+func TestARegisterSavedBeforeTheLawUpdateKeepsItsAmounts(t *testing.T) {
+	s := testServer(t)
+	for _, body := range []string{
+		`{"kind":"in","staff":"mila","on":"2026-03-01","at":"14:00","source":"owner","reason":"from the notebook"}`,
+		`{"kind":"out","staff":"mila","on":"2026-03-01","at":"01:00","source":"owner","reason":"from the notebook"}`,
+	} {
+		if got := call(t, s, "POST", "/api/event", body); got.Code >= 300 {
+			t.Fatalf("entry refused: %d %s", got.Code, got.Body)
+		}
+	}
+	raw, err := os.ReadFile(s.store.Path())
+	if err != nil {
+		t.Fatal(err)
+	}
+	old := regexp.MustCompile(`(?m)^.*"(restDayBeyondBasisPoints|nightOnHourRate)".*\n`).ReplaceAll(raw, nil)
+	if len(old) == len(raw) {
+		t.Fatal("the newer settings were not in the file to take out")
+	}
+	path := filepath.Join(t.TempDir(), "old.json")
+	if err := os.WriteFile(path, old, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if s.store, err = OpenStore(path); err != nil {
+		t.Fatal(err)
+	}
+
+	month := func() attendance.MonthSheet {
+		var sheet attendance.MonthSheet
+		decodeInto(t, call(t, s, "GET", "/api/month?year=2026&month=3", ""), &sheet)
+		return sheet
+	}
+	// Eleven hours at 130% = 109038, and 10% of three plain hours = 2288:
+	// what the published version came to.
+	before := month()
+	if before.GrossMinor != 111326 || len(before.OutOfDate) != 2 || !before.Chain.Intact {
+		t.Fatalf("gross %d, %d out of date, chain intact %t; want 111326, 2, true",
+			before.GrossMinor, len(before.OutOfDate), before.Chain.Intact)
+	}
+
+	if got := call(t, s, "POST", "/api/params/take", `{"key":"nonsense"}`); got.Code != 400 {
+		t.Errorf("an unknown figure gave status %d", got.Code)
+	}
+	for _, key := range []string{"rest-day-beyond", "night-on-hour-rate"} {
+		if got := call(t, s, "POST", "/api/params/take", `{"key":"`+key+`"}`); got.Code != 200 {
+			t.Fatalf("taking %s: %d %s", key, got.Code, got.Body)
+		}
+	}
+	// 8 h at 130% + 3 h at 169% = 117959, and 10% of three hours at 169% = 3866.
+	after := month()
+	if after.GrossMinor != 117959+3866 || len(after.OutOfDate) != 0 || !after.Chain.Intact {
+		t.Errorf("gross %d, %d out of date, chain intact %t; want 121825, 0, true",
+			after.GrossMinor, len(after.OutOfDate), after.Chain.Intact)
 	}
 }

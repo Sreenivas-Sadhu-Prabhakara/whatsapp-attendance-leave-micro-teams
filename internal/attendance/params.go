@@ -54,9 +54,12 @@ const (
 	// eight is the common figure rather than a national one.
 	DefaultNormalMinutes = 8 * 60
 
-	// DefaultWeeklyMinutes is forty-eight hours, which is the weekly ceiling
-	// in the Factories Act, 1948 (section 51) and in most State Shops and
-	// Establishments Acts. Check your own State's Act.
+	// DefaultWeeklyMinutes is forty-eight hours, the week beyond which the
+	// Occupational Safety, Health and Working Conditions (Central) Rules, 2026
+	// count overtime, under the OSH Code, 2020, in force 21 November 2025. The
+	// same figure stood before that date in section 51 of the Factories Act,
+	// 1948, and stands in most State Shops and Establishments Acts. Check your
+	// own State's Act.
 	DefaultWeeklyMinutes = 48 * 60
 
 	// DefaultGraceMinutes is how late an arrival may be before the sheet calls
@@ -72,9 +75,17 @@ const (
 	// at least twenty-five per cent of it for work beyond eight hours.
 	PHOvertimeBasisPoints = 2500
 
-	// PHRestDayOvertimeBasisPoints is the premium article 87 requires for
-	// overtime worked on a rest day or a holiday: at least thirty per cent.
+	// PHRestDayOvertimeBasisPoints is the premium article 93 of the Labor Code
+	// requires for work on the scheduled rest day: at least thirty per cent of
+	// the regular wage. It prices the first eight hours.
 	PHRestDayOvertimeBasisPoints = 3000
+
+	// PHRestDayBeyondBasisPoints is the further premium article 87 requires
+	// for rest-day hours past eight: the rate of the first eight hours that
+	// day plus at least thirty per cent of it, so 130% x 130% = 169% of the
+	// ordinary hourly rate. A long-standing rule with no start date.
+	// https://lawphil.net/statutes/presdecs/pd1974/pd_442_1974.html
+	PHRestDayBeyondBasisPoints = 3000
 
 	// PHNightDifferentialBasisPoints is article 86: not less than ten per cent
 	// of the regular wage for each hour of work between ten in the evening and
@@ -98,17 +109,31 @@ const (
 	SmallEstablishmentCeiling = 10
 
 	// INOvertimeBasisPoints is a doubling of the ordinary rate — the figure in
-	// section 59 of the Factories Act, 1948, and in rule 25 of the Minimum
-	// Wages (Central) Rules, 1950. A shop or commercial establishment is
+	// section 27 of the OSH Code, 2020 (rule 69 of its Central Rules, 2026),
+	// from 21 November 2025. Work before that date came under section 59 of the
+	// Factories Act, 1948, and rule 25 of the Minimum Wages (Central) Rules,
+	// 1950, at the same double rate. A shop or commercial establishment is
 	// governed by its State's Shops and Establishments Act instead, and most
 	// of those adopt twice the ordinary rate too. Check your State's Act.
+	// https://prsindia.org/billtrack/the-occupational-safety-health-and-working-conditions-central-rules-2026
 	INOvertimeBasisPoints = 10000
 
-	// DefaultRetentionYears is how long the register is kept. Three years is
-	// the retention commonly cited for employment records under the Omnibus
-	// Rules Implementing the Labor Code of the Philippines; India's period is
-	// set State by State. Check the current rule where you are.
-	DefaultRetentionYears = 3
+	// PHRetentionYears is how long a Philippine register is kept: three years
+	// is the retention commonly cited for employment records under the Omnibus
+	// Rules Implementing the Labor Code.
+	PHRetentionYears = 3
+
+	// INRetentionYears is how long an Indian wage or attendance register is
+	// kept: five years after the last entry, under the Code on Wages (Central)
+	// Rules, 2026 and the OSH (Central) Rules, 2026, notified 8 May 2026.
+	// Those bind the central sphere; State rules follow one by one
+	// (Maharashtra 5 November 2026, Delhi 20 November 2026).
+	// https://www.taxmann.com/post/blog/wages-central-rules-2026-code-on-wages-chapter-wise-guide/
+	INRetentionYears = 5
+
+	// formerRetentionYears is the default both markets had in this tool before
+	// 22 December 2026. An Indian register still holding it is told so.
+	formerRetentionYears = 3
 
 	// MinReasonLength is the shortest reason this tool accepts for a late or
 	// corrective entry. "ok" explains nothing to an inspector.
@@ -135,11 +160,20 @@ type Params struct {
 	// points: 2500 is plus twenty-five per cent, 10000 is double time.
 	OvertimeBasisPoints int `json:"overtimeBasisPoints"`
 	// RestDayOvertimeBasisPoints is the premium for hours worked on a weekly
-	// off or a holiday.
+	// off, up to a normal day's length.
 	RestDayOvertimeBasisPoints int `json:"restDayOvertimeBasisPoints"`
+	// RestDayBeyondBasisPoints is the further premium, taken on the rest-day
+	// rate, for hours past a normal day on a weekly off. A register saved
+	// before this field existed reads nought, which prices it as it always
+	// was; OutOfDate says so and the owner decides.
+	RestDayBeyondBasisPoints int `json:"restDayBeyondBasisPoints"`
 	// NightBasisPoints is the night shift differential, added for each minute
 	// inside the night window.
 	NightBasisPoints int `json:"nightBasisPoints"`
+	// NightOnHourRate takes the night differential on the rate the hour is
+	// already paid at (overtime at night 125% x 110%) instead of on the plain
+	// hourly rate. An older register reads false and is told so.
+	NightOnHourRate bool `json:"nightOnHourRate"`
 	// NightStart and NightEnd bound the night window, as clock minutes.
 	NightStart Minute `json:"nightStart"`
 	NightEnd   Minute `json:"nightEnd"`
@@ -168,13 +202,16 @@ func DefaultParams(market Market) Params {
 		GraceMinutes:   DefaultGraceMinutes,
 		NightStart:     Minute(PHNightStart),
 		NightEnd:       Minute(PHNightEnd),
-		RetentionYears: DefaultRetentionYears,
+		RetentionYears: INRetentionYears,
 	}
 	switch market {
 	case Philippines:
 		p.OvertimeBasisPoints = PHOvertimeBasisPoints
 		p.RestDayOvertimeBasisPoints = PHRestDayOvertimeBasisPoints
+		p.RestDayBeyondBasisPoints = PHRestDayBeyondBasisPoints
 		p.NightBasisPoints = PHNightDifferentialBasisPoints
+		p.NightOnHourRate = true
+		p.RetentionYears = PHRetentionYears
 		p.Currency = "PHP"
 	default:
 		p.Market = India
@@ -208,6 +245,7 @@ func (p Params) Validate() error {
 	for name, bp := range map[string]int{
 		"overtime":         p.OvertimeBasisPoints,
 		"rest day":         p.RestDayOvertimeBasisPoints,
+		"long rest day":    p.RestDayBeyondBasisPoints,
 		"night difference": p.NightBasisPoints,
 	} {
 		if bp < 0 || bp > 100000 {
@@ -227,6 +265,76 @@ func (p Params) Validate() error {
 		return fmt.Errorf("%q is too long to be a currency", p.Currency)
 	}
 	return nil
+}
+
+// Outdated is a saved figure that no longer matches the rule, with what the
+// owner needs to decide about it. Nothing is changed until they take it.
+type Outdated struct {
+	Key string `json:"key"`
+	// Text says what is saved, what the rule is and since when.
+	Text string `json:"text"`
+	// Action is the wording of the one button that takes the new figure.
+	Action string `json:"action"`
+	// Pay is true when the figure changes what the monthly sheet comes to.
+	Pay bool `json:"pay"`
+}
+
+// OutOfDate lists the saved figures that an earlier version of this tool got
+// wrong, or that belong to the other market.
+func (p Params) OutOfDate() []Outdated {
+	out := []Outdated{}
+	switch p.Market {
+	case Philippines:
+		if p.RestDayBeyondBasisPoints == 0 {
+			out = append(out, Outdated{
+				Key: "rest-day-beyond", Pay: true,
+				Text: "These settings pay hours past a normal day on a weekly off at the same rate as the first eight. " +
+					"Labor Code article 87 asks for at least 30% more on top of the rest-day rate for those hours: 130% x 130% = 169% of the hourly rate. " +
+					"This was always the rule; this tool left it out until 22 December 2026, so check months already paid.",
+				Action: "Pay 30% more past eight hours on a weekly off",
+			})
+		}
+		if p.NightBasisPoints > 0 && !p.NightOnHourRate {
+			out = append(out, Outdated{
+				Key: "night-on-hour-rate", Pay: true,
+				Text: "These settings take the night differential on the plain hourly rate, even for overtime and weekly-off hours. " +
+					"The usual practice takes it on the rate that hour is already paid at, so overtime at night is 125% x 110% = 137.5%. " +
+					"The Labor Code itself says only at least 10% of the regular wage; the higher reading is the safer one. This tool used the lower one until 22 December 2026.",
+				Action: "Take the night differential on the hour's own rate",
+			})
+		}
+	case India:
+		if p.RetentionYears == formerRetentionYears {
+			out = append(out, Outdated{
+				Key: "retention",
+				Text: "These settings keep the register for 3 years. The new wage and attendance register rules say 5 years after the last entry: " +
+					"central rules since 8 May 2026, State rules following (Maharashtra 5 November 2026, Delhi 20 November 2026). " +
+					"Destroy nothing older than 3 years until you have checked your State's rule.",
+				Action: "Keep the register for 5 years",
+			})
+		}
+	}
+	return out
+}
+
+// TakeFigure replaces one out-of-date figure with the current one and leaves
+// every other setting as it is.
+func (p Params) TakeFigure(key string) (Params, error) {
+	for _, item := range p.OutOfDate() {
+		if item.Key != key {
+			continue
+		}
+		switch key {
+		case "rest-day-beyond":
+			p.RestDayBeyondBasisPoints = PHRestDayBeyondBasisPoints
+		case "night-on-hour-rate":
+			p.NightOnHourRate = true
+		case "retention":
+			p.RetentionYears = INRetentionYears
+		}
+		return p, nil
+	}
+	return p, fmt.Errorf("%q is not a figure waiting to be updated", key)
 }
 
 // Normalise fills in anything a hand-edited or older data file left out, so a

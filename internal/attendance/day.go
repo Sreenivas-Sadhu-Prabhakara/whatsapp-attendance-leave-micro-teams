@@ -98,6 +98,9 @@ type DayRow struct {
 	OvertimeMinutes int `json:"overtimeMinutes"`
 	// NightMinutes is the part inside the night window.
 	NightMinutes int `json:"nightMinutes"`
+	// NightOverMinutes is the part of NightMinutes worked after a normal
+	// day's minutes were already done, so that hour's own rate is known.
+	NightOverMinutes int `json:"nightOverMinutes"`
 	// LateMinutes is how far past the expected start the first check-in was,
 	// after the grace period. Nought when on time or when nothing is expected.
 	LateMinutes int `json:"lateMinutes"`
@@ -214,11 +217,12 @@ func (r *Register) DayRow(person Staff, on Date) DayRow {
 			row.FirstIn = session.In
 		}
 		if session.Closed {
+			row.NightOverMinutes += nightMinutes(session, r.Params, max(0, r.Params.NormalMinutes-row.Minutes))
 			row.Minutes += session.Minutes
 			if row.LastOut == NoMinute || session.Out > row.LastOut {
 				row.LastOut = session.Out
 			}
-			row.NightMinutes += nightMinutes(session, r.Params)
+			row.NightMinutes += nightMinutes(session, r.Params, 0)
 		}
 	}
 	row.Worked = HoursMinutes(row.Minutes)
@@ -340,8 +344,9 @@ func pairSessions(punches []Event) []Session {
 //
 // The window wraps midnight, so the session is walked as a span of absolute
 // minutes from its start and each minute tested against the window, which is
-// exact for an overnight shift and for a window set to anything else.
-func nightMinutes(session Session, params Params) int {
+// exact for an overnight shift and for a window set to anything else. The
+// first skip minutes of the session are left out of the count.
+func nightMinutes(session Session, params Params, skip int) int {
 	if !session.Closed || session.Minutes <= 0 || params.NightBasisPoints <= 0 {
 		return 0
 	}
@@ -361,7 +366,7 @@ func nightMinutes(session Session, params Params) int {
 		return minute >= start || minute < end
 	}
 	count := 0
-	for offset := 0; offset < session.Minutes; offset++ {
+	for offset := skip; offset < session.Minutes; offset++ {
 		if inside(int(session.In) + offset) {
 			count++
 		}

@@ -48,6 +48,7 @@
   </div>
 
   <p class="chainbar" id="chainbar" role="status" hidden></p>
+  <div id="outdated" role="region" aria-label="Settings that are out of date"></div>
 
   <nav class="tabs seg" aria-label="Sections">
     <button type="button" data-tab="today" aria-pressed="true">Today</button>
@@ -438,12 +439,23 @@
         <div class="inp has-suf"><input type="number" id="p-ot" min="0" max="100000" step="100"><span class="suf">bp</span></div>
       </div>
       <div class="field">
-        <label for="p-rest">Rest-day premium</label>
+        <label for="p-rest">Rest-day premium <span class="hint">up to a normal day</span></label>
         <div class="inp has-suf"><input type="number" id="p-rest" min="0" max="100000" step="100"><span class="suf">bp</span></div>
+      </div>
+      <div class="field">
+        <label for="p-rest-beyond">Rest day past a normal day <span class="hint">on top of the rest-day rate</span></label>
+        <div class="inp has-suf"><input type="number" id="p-rest-beyond" min="0" max="100000" step="100"><span class="suf">bp</span></div>
       </div>
       <div class="field">
         <label for="p-night">Night differential</label>
         <div class="inp has-suf"><input type="number" id="p-night" min="0" max="100000" step="100"><span class="suf">bp</span></div>
+      </div>
+      <div class="field">
+        <label for="p-nighton">Night differential is taken on</label>
+        <select id="p-nighton">
+          <option value="hour">the rate that hour is paid at</option>
+          <option value="plain">the plain hourly rate</option>
+        </select>
       </div>
     </div>
     <div class="row3">
@@ -466,7 +478,7 @@
         <div class="inp"><input type="number" id="p-headcount" min="0" max="100000" step="1"></div>
       </div>
       <div class="field">
-        <label for="p-retention">Keep the register for <span class="hint">check the current rule where you are</span></label>
+        <label for="p-retention">Keep the register for <span class="hint">India 5 years after the last entry, Philippines 3; check your State's rule</span></label>
         <div class="inp has-suf"><input type="number" id="p-retention" min="1" max="50" step="1"><span class="suf">years</span></div>
       </div>
     </div>
@@ -513,11 +525,15 @@
            reasonable certainty
   art. 83  normal hours of work shall not exceed eight hours a day
   art. 86  night shift differential: not less than 10% of the regular wage
-           for each hour worked between 10 p.m. and 6 a.m.
-  art. 87  overtime: the regular wage plus at least 25%; plus at least 30%
-           on a rest day or a holiday
+           for each hour worked between 10 p.m. and 6 a.m. By usual practice
+           it is taken on the rate that hour is already paid at: overtime at
+           night 125% x 110% = 137.5%
+  art. 87  overtime: the regular wage plus at least 25%. Past eight hours on a
+           rest day: that day's rate plus at least 30%, so 130% x 130% = 169%
   art. 91  a weekly rest period of not less than 24 consecutive hours after
            every six consecutive normal work days
+  art. 93  work on the scheduled rest day: the regular wage plus at least 30%
+           for the first eight hours
   art. 95  service incentive leave: five days with pay a year after one year
            of service — and art. 95(b) exempts an establishment regularly
            employing fewer than ten employees
@@ -527,10 +543,18 @@ India
   hours, the weekly holiday, the overtime rate and the leave for a shop or
   commercial establishment. It is State legislation and it differs State by
   State, so this tool ships no State figure at all.
-  Factories Act, 1948, s. 51   48 hours a week
-  Factories Act, 1948, s. 59   overtime at twice the ordinary rate of wages
-  Minimum Wages (Central) Rules, 1950, r. 25   overtime at twice the
-           ordinary rate, for employment under the central sphere
+  In force since 21 November 2025:
+  Occupational Safety, Health and Working Conditions Code, 2020, s. 27, and
+  rule 69 of its Central Rules, 2026   overtime at twice the ordinary rate of
+           wages; 48 hours a week before overtime
+  Code on Wages (Central) Rules, 2026, notified 8 May 2026   keep wage and
+           attendance registers 5 years after the last entry
+  The central rules bind the central sphere (railways, banks, mines and
+  similar). State rules follow one by one: Maharashtra 5 November 2026, Delhi
+  20 November 2026.
+  For work before 21 November 2025 the same 48 hours and double rate came from
+  the Factories Act, 1948, ss. 51 and 59, and the Minimum Wages (Central)
+  Rules, 1950, r. 25.
   These are the comparators the defaults were taken from. Your establishment
   is governed by its own State's Act — check it.</pre>
   </section>

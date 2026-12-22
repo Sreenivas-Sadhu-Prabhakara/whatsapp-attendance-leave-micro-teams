@@ -111,6 +111,8 @@ var monthHeader = []string{
 	"night_minutes", "late_arrivals", "late_minutes", "short_minutes",
 	"entries_written_up_late", "days_with_a_correction",
 	"daily_wage", "basic", "overtime_pay", "rest_day_pay", "night_differential", "gross",
+	// Added at the end so a spreadsheet that reads by position still works.
+	"rest_day_minutes_past_normal_day",
 }
 
 // WriteMonthCSV writes the monthly sheet. Amounts are printed as decimals with
@@ -118,6 +120,10 @@ var monthHeader = []string{
 // out in; nothing is rounded here because nothing needs to be.
 func WriteMonthCSV(w io.Writer, sheet MonthSheet) error {
 	out := csv.NewWriter(w)
+	outdated := []string{}
+	for _, item := range sheet.OutOfDate {
+		outdated = append(outdated, item.Key)
+	}
 	if err := out.Write([]string{
 		"# Open MSME attendance and leave register — monthly sheet",
 		sheet.Label,
@@ -126,6 +132,7 @@ func WriteMonthCSV(w io.Writer, sheet MonthSheet) error {
 		fmt.Sprintf("entries_written_up_late=%d", sheet.BackDatedDays),
 		fmt.Sprintf("chain_intact=%t", sheet.Chain.Intact),
 		sheet.Chain.Problem,
+		"out_of_date_pay_figures=" + strings.Join(outdated, " "),
 	}); err != nil {
 		return err
 	}
@@ -158,6 +165,7 @@ func WriteMonthCSV(w io.Writer, sheet MonthSheet) error {
 			decimal(row.RestDayMinor),
 			decimal(row.NightMinor),
 			decimal(row.GrossMinor),
+			strconv.Itoa(row.RestBeyondMinutes),
 		}); err != nil {
 			return err
 		}

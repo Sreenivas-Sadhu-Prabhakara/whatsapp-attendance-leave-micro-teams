@@ -133,10 +133,19 @@ type MonthRow struct {
 	WorkedMinutes int `json:"workedMinutes"`
 	// RestWorkedMinutes is the hours worked on weekly offs.
 	RestWorkedMinutes int `json:"restWorkedMinutes"`
+	// RestBeyondMinutes is the part of those past a normal day's length,
+	// counted day by day, which article 87 prices higher.
+	RestBeyondMinutes int `json:"restBeyondMinutes"`
 	// OvertimeMinutes is the part of the ordinary days beyond a normal day.
 	OvertimeMinutes int `json:"overtimeMinutes"`
 	// NightMinutes is the part of all of it inside the night window.
 	NightMinutes int `json:"nightMinutes"`
+	// NightOvertimeMinutes, NightRestMinutes and NightRestBeyondMinutes are
+	// the parts of NightMinutes that were ordinary-day overtime, weekly-off
+	// hours, and weekly-off hours past a normal day (inside the second).
+	NightOvertimeMinutes   int `json:"nightOvertimeMinutes"`
+	NightRestMinutes       int `json:"nightRestMinutes"`
+	NightRestBeyondMinutes int `json:"nightRestBeyondMinutes"`
 	// LateDays and LateMinutes are arrivals past the grace period.
 	LateDays    int `json:"lateDays"`
 	LateMinutes int `json:"lateMinutes"`
@@ -158,7 +167,7 @@ type MonthRow struct {
 	// overtime premium.
 	OvertimeMinor int64 `json:"overtimeMinor"`
 	// RestDayMinor is the hours worked on a weekly off at the ordinary rate
-	// plus the rest-day premium.
+	// plus the rest-day premium, and the further premium past a normal day.
 	RestDayMinor int64 `json:"restDayMinor"`
 	// NightMinor is the night shift differential on top.
 	NightMinor int64 `json:"nightMinor"`
@@ -200,6 +209,9 @@ type MonthSheet struct {
 	// Chain is the state of the ledger the sheet was built from. A sheet built
 	// on a ledger whose chain is broken says so on its face.
 	Chain ChainCheck `json:"chain"`
+	// OutOfDate is the saved pay figures the sheet was worked out with that no
+	// longer match the rule. A sheet built on them says so on its face.
+	OutOfDate []Outdated `json:"outOfDate"`
 }
 
 // Month builds the monthly sheet. An empty site with allSites false narrows it
@@ -213,6 +225,13 @@ func (r *Register) Month(year int, month time.Month, site string, allSites bool)
 		Rows:     []MonthRow{},
 		Currency: r.Params.Currency,
 		Chain:    r.Verify(),
+
+		OutOfDate: []Outdated{},
+	}
+	for _, item := range r.Params.OutOfDate() {
+		if item.Pay {
+			sheet.OutOfDate = append(sheet.OutOfDate, item)
+		}
 	}
 	days := MonthDays(year, month)
 
@@ -278,12 +297,16 @@ func (r *Register) monthRow(person Staff, days []Date) MonthRow {
 		case restDay && day.Minutes > 0:
 			row.RestDaysWorked++
 			row.RestWorkedMinutes += day.Minutes
+			row.RestBeyondMinutes += day.OvertimeMinutes
+			row.NightRestMinutes += day.NightMinutes
+			row.NightRestBeyondMinutes += day.NightOverMinutes
 		case restDay:
 			row.RestDays++
 		case day.Status == Present || day.Status == Open:
 			row.PresentDays++
 			row.WorkedMinutes += day.Minutes
 			row.OvertimeMinutes += day.OvertimeMinutes
+			row.NightOvertimeMinutes += day.NightOverMinutes
 			row.ShortMinutes += day.ShortMinutes
 		case day.Status == OnLeave:
 			halves := 2
@@ -322,9 +345,11 @@ func (r *Register) monthRow(person Staff, days []Date) MonthRow {
 //   - an overtime minute is the day's wage split over a normal day's minutes,
 //     plus the overtime premium.
 //   - a minute worked on a weekly off is the same split, plus the rest-day
-//     premium, and is not also counted as a present day.
-//   - a minute inside the night window adds the night differential on top of
-//     whatever it was already paid at.
+//     premium, and is not also counted as a present day. Past a normal day's
+//     length on that day it earns the further premium on the rest-day rate.
+//   - a minute inside the night window adds the night differential, taken on
+//     the rate that minute is already paid at, or on the plain rate when the
+//     settings say so.
 func (r *Register) price(row *MonthRow) {
 	wage := row.DailyWageMinor
 	if wage <= 0 {
@@ -342,15 +367,27 @@ func (r *Register) price(row *MonthRow) {
 	row.BasicMinor = wage*int64(row.PresentDays) + roundDiv(wage*int64(row.PaidLeaveHalves), 2)
 
 	ordinary := func(minutes int) int64 { return roundDiv(wage*int64(minutes), normal) }
+	part := func(amount int64, basisPoints int) int64 { return roundDiv(amount*int64(basisPoints), 10000) }
+	// beyond is the further premium on weekly-off minutes past a normal day,
+	// on top of the rest-day rate they already carry.
+	beyond := func(minutes int) int64 {
+		base := ordinary(minutes)
+		return part(base+part(base, r.Params.RestDayOvertimeBasisPoints), r.Params.RestDayBeyondBasisPoints)
+	}
 
 	overtimeBase := ordinary(row.OvertimeMinutes)
-	row.OvertimeMinor = overtimeBase + roundDiv(overtimeBase*int64(r.Params.OvertimeBasisPoints), 10000)
+	row.OvertimeMinor = overtimeBase + part(overtimeBase, r.Params.OvertimeBasisPoints)
 
 	restBase := ordinary(row.RestWorkedMinutes)
-	row.RestDayMinor = restBase + roundDiv(restBase*int64(r.Params.RestDayOvertimeBasisPoints), 10000)
+	row.RestDayMinor = restBase + part(restBase, r.Params.RestDayOvertimeBasisPoints) + beyond(row.RestBeyondMinutes)
 
 	nightBase := ordinary(row.NightMinutes)
-	row.NightMinor = roundDiv(nightBase*int64(r.Params.NightBasisPoints), 10000)
+	if r.Params.NightOnHourRate {
+		nightBase += part(ordinary(row.NightOvertimeMinutes), r.Params.OvertimeBasisPoints) +
+			part(ordinary(row.NightRestMinutes), r.Params.RestDayOvertimeBasisPoints) +
+			beyond(row.NightRestBeyondMinutes)
+	}
+	row.NightMinor = part(nightBase, r.Params.NightBasisPoints)
 
 	row.GrossMinor = row.BasicMinor + row.OvertimeMinor + row.RestDayMinor + row.NightMinor
 	row.Gross = FormatMinor(row.GrossMinor, r.Params.Currency)

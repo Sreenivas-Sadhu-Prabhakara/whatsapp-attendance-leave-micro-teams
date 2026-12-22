@@ -276,3 +276,45 @@ func TestSitesAndCodesComeBackInOrder(t *testing.T) {
 		t.Errorf("NameOf for an unknown code = %q, want the code back", got)
 	}
 }
+
+func TestRetentionDefaultFollowsTheMarket(t *testing.T) {
+	if got := DefaultParams(India).RetentionYears; got != 5 {
+		t.Errorf("India keeps the register %d years, want 5", got)
+	}
+	if got := DefaultParams(Philippines).RetentionYears; got != 3 {
+		t.Errorf("the Philippines keeps the register %d years, want 3", got)
+	}
+}
+
+func TestOutOfDateFiguresAreNamedAndTakenOneAtATime(t *testing.T) {
+	for _, market := range AllMarkets() {
+		if left := DefaultParams(market).OutOfDate(); len(left) != 0 {
+			t.Errorf("the %s defaults are reported out of date: %+v", market, left)
+		}
+	}
+
+	old := DefaultParams(Philippines)
+	old.RestDayBeyondBasisPoints, old.NightOnHourRate, old.OvertimeBasisPoints = 0, false, 4000
+	if got := len(old.OutOfDate()); got != 2 {
+		t.Fatalf("%d figures out of date, want 2", got)
+	}
+	taken, err := old.TakeFigure("rest-day-beyond")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := old
+	want.RestDayBeyondBasisPoints = 3000
+	if taken != want {
+		t.Errorf("taking one figure changed something else:\n got %+v\nwant %+v", taken, want)
+	}
+	if _, err := taken.TakeFigure("rest-day-beyond"); err == nil {
+		t.Error("a figure that is already current was taken again")
+	}
+
+	india := DefaultParams(India)
+	india.RetentionYears = 3
+	taken, err = india.TakeFigure("retention")
+	if err != nil || taken.RetentionYears != 5 {
+		t.Errorf("retention = %d, %v; want 5", taken.RetentionYears, err)
+	}
+}

@@ -20,6 +20,10 @@
   border-left: 3px solid var(--bad); background: color-mix(in srgb, var(--bad) 8%, var(--surface));
   color: var(--bad); font-weight: 600; }
 
+/* saved settings the rule has moved past */
+#outdated:not(:empty) { margin-top: 18px; }
+#outdated p { margin: 0; }
+
 .empty { font-size: .9rem; color: var(--ink-3); }
 .btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
 

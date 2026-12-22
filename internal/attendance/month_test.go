@@ -342,3 +342,88 @@ func TestSomebodyWhoLeftMidMonthStillHasTheirDays(t *testing.T) {
 		}
 	}
 }
+
+// milaRow is Mila's line on the March 2026 sheet.
+func milaRow(t *testing.T, r *Register) MonthRow {
+	t.Helper()
+	for _, row := range r.Month(2026, time.March, "shop", false).Rows {
+		if row.Staff == "mila" {
+			return row
+		}
+	}
+	t.Fatal("mila is not on the sheet")
+	return MonthRow{}
+}
+
+func TestRestDayHoursPastEightArePaidAt169PerCent(t *testing.T) {
+	r := testRegister(t)
+	punch(t, r, "mila", "2026-03-08", CheckIn, "08:00") // Sunday, ten hours
+	punch(t, r, "mila", "2026-03-08", CheckOut, "18:00")
+	// A four-hour Sunday as well: hours past eight are counted day by day, and
+	// a short Sunday must not absorb the two extra hours of a long one.
+	punch(t, r, "mila", "2026-03-15", CheckIn, "08:00")
+	punch(t, r, "mila", "2026-03-15", CheckOut, "12:00")
+
+	mila := milaRow(t, r)
+	if mila.RestWorkedMinutes != 840 || mila.RestBeyondMinutes != 120 {
+		t.Fatalf("rest minutes %d, past eight %d, want 840 and 120", mila.RestWorkedMinutes, mila.RestBeyondMinutes)
+	}
+	// 14 h at 130%: 61000 x 840/480 x 1.3 = 138775. Two of them at a further
+	// 30% of the 130% rate: 15250 x 1.3 x 0.3 = 5947.5, rounded to 5948.
+	if mila.RestDayMinor != 138775+5948 {
+		t.Errorf("rest day pay = %d, want 144723", mila.RestDayMinor)
+	}
+
+	// Exactly eight hours earns nothing extra.
+	eight := testRegister(t)
+	punch(t, eight, "mila", "2026-03-08", CheckIn, "08:00")
+	punch(t, eight, "mila", "2026-03-08", CheckOut, "16:00")
+	if got := milaRow(t, eight).RestDayMinor; got != 79300 {
+		t.Errorf("eight hours on a rest day = %d, want 79300 (130%%)", got)
+	}
+}
+
+func TestAnIndianRestDayStaysAtDoubleHoweverLong(t *testing.T) {
+	r := testRegister(t)
+	r.Params = DefaultParams(India)
+	punch(t, r, "mila", "2026-03-08", CheckIn, "08:00")
+	punch(t, r, "mila", "2026-03-08", CheckOut, "18:00")
+	if got := milaRow(t, r).RestDayMinor; got != 2*76250 {
+		t.Errorf("ten hours = %d, want 152500, twice the ordinary rate throughout", got)
+	}
+}
+
+func TestNightDifferentialFollowsTheRateOfTheHour(t *testing.T) {
+	r := testRegister(t)
+	// Monday 14:00 to 01:00: eight ordinary hours to 22:00, then three hours
+	// that are both overtime and night.
+	punch(t, r, "mila", "2026-03-02", CheckIn, "14:00")
+	punch(t, r, "mila", "2026-03-02", CheckOut, "01:00")
+	mila := milaRow(t, r)
+	if mila.NightMinutes != 180 || mila.NightOvertimeMinutes != 180 {
+		t.Fatalf("night %d, of it overtime %d, want 180 and 180", mila.NightMinutes, mila.NightOvertimeMinutes)
+	}
+	// 22875 for the three plain hours; 10% of 125% of it = 2859.4.
+	if mila.NightMinor != 2859 {
+		t.Errorf("night pay = %d, want 2859 (10%% of the overtime rate)", mila.NightMinor)
+	}
+
+	// Sunday 14:00 to 01:00: the same three hours at 10% of 169%.
+	sunday := testRegister(t)
+	punch(t, sunday, "mila", "2026-03-08", CheckIn, "14:00")
+	punch(t, sunday, "mila", "2026-03-08", CheckOut, "01:00")
+	if got := milaRow(t, sunday).NightMinor; got != 3866 { // 22875 x 1.69 x 0.1
+		t.Errorf("rest-day night pay = %d, want 3866", got)
+	}
+
+	// Two sessions: only the night minutes after the eighth hour are overtime.
+	split := testRegister(t)
+	punch(t, split, "mila", "2026-03-02", CheckIn, "08:00")
+	punch(t, split, "mila", "2026-03-02", CheckOut, "15:00")
+	punch(t, split, "mila", "2026-03-02", CheckIn, "22:00")
+	punch(t, split, "mila", "2026-03-02", CheckOut, "01:00")
+	row := milaRow(t, split)
+	if row.NightMinutes != 180 || row.NightOvertimeMinutes != 120 {
+		t.Errorf("night %d, of it overtime %d, want 180 and 120", row.NightMinutes, row.NightOvertimeMinutes)
+	}
+}

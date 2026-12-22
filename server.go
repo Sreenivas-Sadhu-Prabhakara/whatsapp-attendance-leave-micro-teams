@@ -66,6 +66,7 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("PUT /api/staff", s.handlePutStaff)
 	s.mux.HandleFunc("POST /api/staff/retire", s.handleRetireStaff)
 	s.mux.HandleFunc("PUT /api/params", s.handlePutParams)
+	s.mux.HandleFunc("POST /api/params/take", s.handleTakeFigure)
 	s.mux.HandleFunc("POST /api/roster.csv", s.handleImportRoster)
 }
 
@@ -76,6 +77,7 @@ type stateResponse struct {
 	Now       attendance.Minute     `json:"now"`
 	DataFile  string                `json:"dataFile"`
 	Params    attendance.Params     `json:"params"`
+	OutOfDate []attendance.Outdated `json:"outOfDate"`
 	Roster    []attendance.Staff    `json:"roster"`
 	Sites     []string              `json:"sites"`
 	Chain     attendance.ChainCheck `json:"chain"`
@@ -129,6 +131,7 @@ func (s *Server) handleState(w http.ResponseWriter, r *http.Request) {
 
 	s.store.Read(func(register *attendance.Register) {
 		out.Params = register.Params
+		out.OutOfDate = register.Params.OutOfDate()
 		out.Defaults = attendance.DefaultParams(register.Params.Market)
 		out.Roster = append(out.Roster, register.Roster...)
 		out.Sites = append(out.Sites, register.Sites()...)
@@ -487,6 +490,30 @@ func (s *Server) handlePutParams(w http.ResponseWriter, r *http.Request) {
 			return err
 		}
 		register.Params = candidate
+		return nil
+	}); err != nil {
+		writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	s.handleState(w, r)
+}
+
+// handleTakeFigure takes one current figure in place of an out-of-date saved
+// one, on the owner's say-so and nobody else's.
+func (s *Server) handleTakeFigure(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		Key string `json:"key"`
+	}
+	if err := decodeBody(r, &in); err != nil {
+		writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	if err := s.store.Write(func(register *attendance.Register) error {
+		updated, err := register.Params.TakeFigure(in.Key)
+		if err != nil {
+			return err
+		}
+		register.Params = updated
 		return nil
 	}); err != nil {
 		writeError(w, http.StatusBadRequest, err)
